@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kushagra Agrawal · Software that keeps running</title>
+<meta name="description" content="Kushagra Agrawal, software engineer. Backends, distributed systems and AI infrastructure in Python, Rust and TypeScript. Former software engineering intern at Google, final year at IIT Roorkee.">
+<meta name="author" content="Kushagra Agrawal">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0B0D10">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mir4gee.github.io/">
+<link rel="canonical" href="https://mir4gee.github.io/">
+<meta property="og:title" content="Kushagra Agrawal · Software that keeps running">
+<meta property="og:description" content="Software engineer: backends, distributed systems and AI infrastructure. Former intern at Google.">
+<meta property="og:image" content="https://mir4gee.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/hanken-grotesk-latin-wght-normal.woff2">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>
+(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}
+if(t==='dark'||t==='light')d.dataset.theme=t})();
+</script>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<a class="skip" href="#software">Skip to content</a>
+
+<header class="nav ink" id="nav">
+  <a class="mark" href="#top"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10h3l2-7 4 14 3-10 1.5 3H19"/></svg>/kushagra-agrawal/</a>
+  <nav id="menu" aria-label="Main">
+    <a href="#software">Software</a><a href="#work">Work</a><a href="#research">Research</a><a href="#record">Record</a><a href="#contact">Contact</a>
+  </nav>
+  <div class="tools">
+    <button class="icon" id="motion" aria-pressed="false" aria-label="Pause motion"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M5 3v10M11 3v10"/><path class="play" d="M5 3l8 5-8 5z"/></svg></button>
+    <button class="icon" id="theme" aria-label="Switch to dark theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
+    <a class="btn solid cv" href="Kushagra_Agrawal_Resume.pdf" download>Download CV ↓</a>
+    <button class="btn line menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<main>
+<section class="hero ink" id="top">
+  <div class="hero-head">
+    <h1>Software that<br>keeps running.</h1>
+    <p class="mono dim">Kushagra Agrawal<br>Software engineer<br>Backend, systems, AI infrastructure</p>
+  </div>
+  <div class="hero-art"><canvas id="hero-canvas" role="img" aria-label="Illustration: requests flow into three servers. When one goes down, its requests move to the others and the output never stops"></canvas><button class="btn line" id="unplug">Unplug a server</button></div>
+  <div class="hero-foot">
+    <div>
+      <p class="lede"><b>I build backends, and I like the part where things go wrong.</b> A GPU pool that survives a machine leaving mid-answer. Restaurant ordering that works without Wi-Fi. Real-time avatars and billing for a live API.</p>
+      <p class="row"><a class="btn solid" href="#software">See the software ↓</a><a class="btn line" href="#contact">Write to me →</a></p>
+    </div>
+    <a class="news" href="#femba"><span class="mono"><i></i>Submitted · December 2026</span><b>A 2-bit EEG model, to the EMC² workshop at AAAI-27 →</b></a>
+  </div>
+  <ul class="facts">
+    <li><b>Google</b><span>Software engineering intern, summer 2026</span></li>
+    <li><b>Athira</b><span>AI backend, May 2026 to now</span></li>
+    <li><b>Finrep AI</b><span>Backend intern, early 2026</span></li>
+    <li><b>IIT Roorkee</b><span>B.Tech., class of 2027, CGPA 9.175</span></li>
+  </ul>
+</section>
+
+<section class="ink software" id="software" aria-labelledby="soft-h">
+  <div class="split-head">
+    <h2 id="soft-h">Eleven things built,<br>two in progress.</h2>
+    <p><b>Pick a row</b> to see what it does and how it is put together. You can unplug a GPU, break a server and hear a tiny voice.</p>
+  </div>
+  <div class="cat">
+    <ul class="rows" id="rows"></ul>
+    <div class="view" id="view">
+      <div class="panel-bar mono"><span id="v-name"></span><span id="v-tag"></span></div>
+      <canvas id="v-canvas" role="img"></canvas>
+      <div class="v-ctl" id="v-ctl"></div>
+      <div class="v-text"><p id="v-desc"></p><ul id="v-how"></ul><p class="mono dim" id="v-fact"></p><p class="v-link" id="v-link"></p></div>
+    </div>
+  </div>
+  <noscript><p>GPUPool, Tiny TTS, Ring AI, StriQ, NiPra, Inference Lab, Restro AI, CPH for LeetCode, MiraComix, QuantAI, Krishi Mitra AI, Stock sentiment, Movie Chain. See <a href="https://github.com/mir4gee">github.com/mir4gee</a>.</p></noscript>
+</section>
+
+<section class="paper sheet jobs" id="work" aria-labelledby="work-h">
+  <div class="split-head"><h2 id="work-h">Three internships,<br>all on the backend.</h2><p><b>What I worked on in each.</b> Their code is private, so there are no repository links.</p></div>
+  <article class="job"><div><h3>Google</h3><p>Software Engineering Intern<br>May to August 2026</p></div>
+    <div><p class="job-lead">Catching AI agents that misbehave on cloud machines.</p><ul>
+      <li>Wrote the high-level and low-level design of an anomaly detection system for agents running on VMs.</li>
+      <li>Built its analyzer engine: log ingestor, event buffer, rule engine and lineage queue.</li>
+      <li>Containerised Gemma and Qwen2.5 for the deeper checks.</li></ul></div><p class="mono dim">Python, OpenTelemetry, Docker, GCP</p></article>
+  <article class="job"><div><h3>Athira</h3><p>AI Backend Developer Intern<br>May 2026 to now</p></div>
+    <div><p class="job-lead">Talking AI avatars, in real time.</p><ul>
+      <li>Built and deployed the avatar service on LiveKit, streaming speech and lip-sync frames that adapt to phones.</li>
+      <li>Designed the multi-tenant API: workspaces, scoped keys, versioned configs and live session caps.</li>
+      <li>Built usage-based billing on Stripe, with idempotent webhooks and monthly overage invoices.</li></ul></div><p class="mono dim">Python, FastAPI, LiveKit, Docker, Stripe</p></article>
+  <article class="job"><div><h3>Finrep AI</h3><p>Backend Developer Intern<br>January to February 2026</p></div>
+    <div><p class="job-lead">Faster research for people who read SEC filings.</p><ul>
+      <li>Sped up the company list by batching N+1 lookups, paginating and caching in Redis.</li>
+      <li>Gave every organisation its own peer groups, across two services.</li>
+      <li>Shipped chat export to PDF, with citations that link to the source document.</li></ul></div><p class="mono dim">Python, Django, Postgres, Redis, Prefect</p></article>
+</section>
+
+<section class="ink sheet lab" aria-labelledby="lab-h">
+  <div class="split-head">
+    <h2 id="lab-h">Shrink a model to 2 bits<br>and something breaks.</h2>
+    <p><b>Find out what.</b> An EEG model stores weights and passes activations. Take bits away from each and watch how well it still spots abnormal brain signals.</p>
+  </div>
+  <div class="panel" id="quant">
+    <div class="panel-bar mono"><span>Experiment</span><span>Scores: real · Signal: illustrative</span></div>
+    <div class="quant-body">
+      <canvas id="quant-canvas" role="img" aria-label="Illustration of an EEG signal losing detail as bits are removed"></canvas>
+      <div class="quant-side">
+        <div class="readout"><span class="mono dim">Detection score (AUROC)</span><canvas id="auroc" class="digits" role="img" aria-label="0.893"></canvas><span class="mono" id="verdict" aria-live="polite">0.893 · full precision</span></div>
+        <fieldset id="wbits"><legend class="mono dim">Weights</legend><button aria-pressed="true" data-v="32">32-bit</button><button aria-pressed="false" data-v="8">8</button><button aria-pressed="false" data-v="4">4</button><button aria-pressed="false" data-v="3">3</button><button aria-pressed="false" data-v="2">2</button></fieldset>
+        <fieldset id="abits"><legend class="mono dim">Activations</legend><button aria-pressed="true" data-v="32">32-bit</button><button aria-pressed="false" data-v="8">8</button></fieldset>
+      </div>
+    </div>
+    <p class="panel-foot" id="quant-note">Start with the weights. Take them all the way down to 2 bits.</p>
+  </div>
+  <p class="source">FEMBA-Tiny on the TUAB dataset, quantised after training, seed 0. A coin flip scores 0.500.</p>
+</section>
+
+<section class="paper sheet research" id="research" aria-labelledby="res-h">
+  <div class="split-head">
+    <h2 id="res-h">Research and<br>B.Tech. projects.</h2>
+    <p><b>Three on brains and graphs, one CPU.</b> Each figure can be run, and the ones with measured numbers say so.</p>
+  </div>
+  <div class="papers">
+    <nav class="toc" aria-label="Research projects">
+      <a href="#femba" class="on">FEMBA on the edge<span>Submitted</span></a>
+      <a href="#neurogpt">Neuro-GPT<span>B.Tech. project</span></a>
+      <a href="#riemann">RiemannGFM<span>B.Tech. project</span></a>
+      <a href="#riscv">RISC-V CPU<span>Course project</span></a>
+    </nav>
+    <div>
+      <article class="work" id="femba">
+        <div class="work-text">
+          <p class="status"><i></i><b>Submitted</b> · EMC² workshop at AAAI-27</p>
+          <h3>From GAP9 to the Kria KV260: Portability, Memory Accounting and Streaming for a 2-Bit EEG Mamba</h3>
+          <p class="by"><b>K. Agrawal</b>, A. Gupta</p>
+          <p class="big"><strong>330<small>ms</small></strong><span>to read 5 seconds of brain signal on four small Arm cores</span></p>
+          <p>My B.Tech. project with Aakash Gupta, supervised by Prof. Tharun Kumar Reddy. We moved a quantised EEG foundation model from one microcontroller to a different edge board and wrote down everything that broke.</p>
+          <details><summary>What we found</summary><ul>
+            <li>The original result holds up: AUROC 0.897 ± 0.004 over three seeds, against 0.893 reported.</li>
+            <li>Two staggered streams lift the streaming version from 0.889 to 0.906 without retraining, at twice the compute. This was measured on a laptop, and it doesn't help at whole-recording level.</li>
+            <li>Uniform 2-bit weights need 2.34 MiB and just miss the chip's 2.25 MiB of UltraRAM. The causal model needs 1.22 MiB.</li>
+            <li>The port exposed eight correctness bugs in the ARES deployment tool. The fixes are open as a pull request.</li>
+          </ul></details>
+          <p class="links"><a href="https://github.com/pulp-bio/BioFoundation/pull/23">Pull request #23 ↗</a></p>
+        </div>
+        <figure id="race">
+          <figcaption><span>Same 5-second window, four setups</span><span class="mono">Measured</span></figcaption>
+          <div class="fig">
+            <ul class="bars">
+              <li data-ms="330.1" class="hot"><span>KV260, 4 × A53</span><b>330 ms</b><i></i></li>
+              <li data-ms="1087.5"><span>KV260, 1 × A53</span><b>1,088 ms</b><i></i></li>
+              <li data-ms="1547.4"><span>KV260, 1 × R5F</span><b>1,547 ms</b><i></i></li>
+              <li data-ms="1700"><span>GAP9, 9 cores (original paper)</span><b>1,700 ms</b><i></i></li>
+            </ul>
+          </div>
+          <div class="fig-foot"><button>Replay</button><span>bars fill in real time</span></div>
+        </figure>
+      </article>
+
+      <article class="work" id="neurogpt">
+        <div class="work-text">
+          <p class="status"><b>B.Tech. project</b> · October 2026</p>
+          <h3>Neuro-GPT: teaching a brain-signal model a new person</h3>
+          <p class="big"><strong>71<small>%</small></strong><span>average accuracy after one calibration session, up from 59%</span></p>
+          <p>The model guesses which of four movements someone is imagining. It struggles with people it has never met, so I calibrated it on each person's first session and tested it on their second, recorded on another day.</p>
+          <details><summary>What else I learned</summary><ul>
+            <li>The original code reported accuracy on people it had trained on. On held-out people I get 60 to 61%; the paper reports 64.5%. I sent the fix upstream.</li>
+            <li>Prompt-tuning the frozen model did not help (0.372 against 0.363, not significant). The frozen GPT discards most of the class information.</li>
+            <li>An 8-bit version loses no accuracy and fits in about 700 KB of weights.</li>
+            <li>I wrote an FPGA accelerator in Verilog for its front end. It matches the integer model bit for bit in simulation; it hasn't run on a board.</li>
+          </ul></details>
+          <p class="links"><a href="https://github.com/mir4gee/NeuroGPT">Code ↗</a><a href="https://github.com/wenhui0206/NeuroGPT/pull/13">Pull request #13 ↗</a></p>
+        </div>
+        <figure id="calib">
+          <figcaption><span>Nine people, before and after</span><span class="mono">Measured</span></figcaption>
+          <div class="fig"><ul class="people"></ul><p class="axis mono"><span>25% is chance</span><span>100%</span></p></div>
+          <div class="fig-foot"><span class="seg"><button aria-pressed="true">Stranger</button><button aria-pressed="false">Calibrated</button></span><span class="say">average 58.8%</span></div>
+        </figure>
+      </article>
+
+      <article class="work" id="riemann">
+        <div class="work-text">
+          <p class="status"><b>B.Tech. project</b> · August 2026</p>
+          <h3>RiemannGFM: graphs that live on curved space</h3>
+          <p class="big"><strong>2</strong><span>routes to one paper: the authors' code, and a rewrite from scratch</span></p>
+          <p>Trees grow too fast for flat space, and cycles close on themselves. This WWW 2025 model gives each its own geometry. I rebuilt its manifolds, cross-geometry attention and training pipeline in PyTorch, with unit tests, and set up a follow-up paper, R-GFM, next to it.</p>
+          <p class="links"><a href="https://github.com/mir4gee/BTP">Code ↗</a></p>
+        </div>
+        <figure id="geometry">
+          <figcaption><span>Every shape gets room to breathe</span><span class="mono">Illustrative</span></figcaption>
+          <div class="fig"><canvas role="img" aria-label="A tree drawn inside a hyperbolic disc, or a cycle drawn on a sphere"></canvas></div>
+          <div class="fig-foot"><span class="seg"><button aria-pressed="true">Tree</button><button aria-pressed="false">Cycle</button></span><span class="say">hyperbolic space</span></div>
+        </figure>
+      </article>
+
+      <article class="work" id="riscv">
+        <div class="work-text">
+          <p class="status"><b>Course project</b> · Computer architecture</p>
+          <h3>A 32-bit RISC-V CPU, built from gates</h3>
+          <p class="big"><strong>669</strong><span>clock cycles to multiply two 2&nbsp;×&nbsp;2 matrices</span></p>
+          <p>Twenty-one instructions, five cycles each, wired up in Logisim with its own control unit, decoder and register file. Every test program matches an independent simulator, registers and memory both.</p>
+          <p class="links"><a href="https://github.com/mir4gee/riscv-cpu-logisim">Circuit and report ↗</a></p>
+        </div>
+        <figure id="cpu">
+          <figcaption><span>The same machine code, running here</span><span class="mono">Live</span></figcaption>
+          <div class="fig">
+            <ol class="stages mono"><li>Fetch</li><li>Decode</li><li>Execute</li><li>Memory</li><li>Write</li></ol>
+            <p class="asm mono"><span class="pc">0x000</span><span class="ins">addi x5, x0, 1</span></p>
+            <div class="mats mono"><table aria-label="Matrix A"><tr><td>1<td>2<tr><td>3<td>4</table><span>×</span><table aria-label="Matrix B"><tr><td>5<td>6<tr><td>7<td>8</table><span>=</span><table class="out" aria-label="Result"><tr><td>·<td>·<tr><td>·<td>·</table></div>
+            <p class="cyc mono"><span>Cycle</span><b>0</b></p>
+          </div>
+          <div class="fig-foot"><span class="seg"><button data-a="run">Run</button><button data-a="step">Step</button><button data-a="reset">Reset</button></span><span class="say">ready</span></div>
+        </figure>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="paper record" id="record" aria-labelledby="rec-h">
+  <h2 id="rec-h">Track record.</h2>
+  <ul class="counts">
+    <li><canvas class="digits" data-n="940" role="img" aria-label="940"></canvas><b>All-India rank</b><span>JEE Advanced 2023</span></li>
+    <li><canvas class="digits" data-n="9.175" role="img" aria-label="9.175"></canvas><b>CGPA</b><span>B.Tech. in ECE, IIT Roorkee</span></li>
+    <li><canvas class="digits" data-n="1615" role="img" aria-label="1615"></canvas><b>Peak Codeforces rating</b><span>Expert, as <a href="https://codeforces.com/profile/miragee">miragee ↗</a></span></li>
+    <li><canvas class="digits" data-n="150" role="img" aria-label="150"></canvas><b>People led</b><span>COMET'26, a summit for 5,000+ students</span></li>
+  </ul>
+  <div class="two">
+    <div><h3>Led</h3><dl>
+      <dt>Co-Convener, COMET'26</dt><dd>Career Development Cell, IIT Roorkee. 12+ global firms.</dd>
+      <dt>Vice President, Geek Gazette</dt><dd>The institute's technical magazine. 80+ members.</dd>
+      <dt>Head of Design, MUNarchy '26</dt><dd>Print, merchandise and website for IIT Roorkee MUN.</dd></dl></div>
+    <div><h3>Won</h3><dl>
+      <dt>2nd runner-up, n00bCTF 2024</dt><dd>Security contest by InfoSecIITR, 200 participants.</dd>
+      <dt>2nd runner-up, Colors Trophy '25</dt><dd>Squash.</dd>
+      <dt>Encore Award, 2025</dt><dd>IIT Roorkee, for academics, leadership and social impact.</dd></dl></div>
+  </div>
+</section>
+
+<section class="ink sheet contact" id="contact" aria-labelledby="con-h">
+  <div class="split-head"><h2 id="con-h">Got a system that<br>has to stay up?</h2><p>I graduate in 2027. Write to me about <b>software roles, a hard backend problem, or research</b>.</p></div>
+  <fieldset class="topics" id="topics"><legend class="mono dim">It's about</legend><button aria-pressed="true" data-s="A software role on your team">a role</button><button aria-pressed="false" data-s="Research collaboration">research</button><button aria-pressed="false" data-s="A project to build">a project</button></fieldset>
+  <a class="write" id="write" href="mailto:kushagraiitr2027@gmail.com?subject=A%20software%20role%20on%20your%20team"><span>Write to me</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M8 5h11v11"/></svg></a>
+  <div class="reach"><p><a href="mailto:kushagraiitr2027@gmail.com">kushagraiitr2027@gmail.com</a> <button id="copy">Copy</button></p><p><a href="https://github.com/mir4gee">GitHub ↗</a><a href="https://www.linkedin.com/in/kushagraiitr2027/">LinkedIn ↗</a><a href="https://codeforces.com/profile/miragee">Codeforces ↗</a><a href="Kushagra_Agrawal_Resume.pdf" download>CV ↓</a></p></div>
+  <canvas id="name" role="img" aria-label="Kushagra Agrawal, drawn in dots that move away from your pointer"></canvas>
+  <footer><span>© 2026 Kushagra Agrawal</span><span>Roorkee, India</span><a href="#top">Back to top ↑</a></footer>
+</section>
+</main>
+</body>
+</html>
