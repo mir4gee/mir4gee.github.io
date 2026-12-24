@@ -46,7 +46,7 @@ export const PROJECTS = [
     const rx = g.w * .24 | 0, r = Math.min(20, g.h * .27); for (let y = -r - 2; y <= r + 2; y++) for (let x = -r - 2; x <= r + 2; x++) { const d = Math.hypot(x, y); if (d < r && d > r - 6) g.set(rx + x, cy + y, .45 + .5 * (x * Math.cos(t) + y * Math.sin(t)) / r); } g.rect(rx - 3, cy - r - 1, 7, 5, 1, 1);
     for (let x = rx + r + 5; x < J.lh[0] - 5; x += 3) if (((x - t * 18) % 15 + 15) % 15 < 8) g.set(x, cy + (J.lh[1] - cy) * (x - rx) / (J.lh[0] - rx), 1, 1); } },
 
-{ name: 'StriQ', tag: 'FastAPI, Next.js · Jun to Oct 2026', kind: 'Illustrative', note: 'Private client work',
+{ name: 'Trial Site Finder', tag: 'FastAPI, Next.js · Jun to Oct 2026', kind: 'Illustrative', note: 'Private client work',
   desc: 'Where should a clinical trial run? I built the feasibility module of this platform. It searches trial registries in parallel, merges duplicates and scores every site from 0 to 100.',
   how: ["Six registry searches run side by side behind one adapter interface", "The same study is matched across registries by ID, then by fuzzy title", "Long jobs run in Celery, with a human review step before anything counts"],
   fact: "22 REST endpoints and an audit log on every manual edit.",
