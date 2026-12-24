@@ -55,6 +55,11 @@ export class Grid {
   box(x, y, w, h, v = 1, hot = 0) { for (let i = 0; i < w; i++) { this.set(x + i, y, v, hot); this.set(x + i, y + h - 1, v, hot); } for (let j = 0; j < h; j++) { this.set(x, y + j, v, hot); this.set(x + w - 1, y + j, v, hot); } }
   line(x0, y0, x1, y1, v = 1, hot = 0) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) this.set(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), v, hot); }
   disc(cx, cy, r, v = 1, hot = 0) { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) this.set(cx + x, cy + y, typeof v === 'function' ? v(x / r, y / r) : v, hot); }
+  disc2(cx, cy, r) { for (let y = Math.max(0, cy - r | 0); y < Math.min(this.h, cy + r); y++) for (let x = Math.max(0, cx - r | 0); x < Math.min(this.w, cx + r); x++) if ((x - cx) ** 2 + (y - cy) ** 2 < r * r) this.k[y * this.w + x] = 1; }
   text(s, x, y, v = 1, hot = 0) { [...String(s)].forEach((ch, i) => { for (let b = 0; b < 7; b++) for (let a = 0; a < 5; a++) if (glyph(ch, a, b)) this.set(x + i * 6 + a, y + b, v, hot); }); }
-  paint(c) { const { ctx, s } = this; for (const hot of [0, 1]) { ctx.fillStyle = hot ? c.hot : c.fg; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const i = y * this.w + x; if (this.k[i] === hot && this.a[i] > (B[(y & 3) * 4 + (x & 3)] + .5) / 16) ctx.fillRect(x * s, y * s, s - 1, s - 1); } } }
+  // near = cells under the pointer turn to the accent; reveal < 1 fades the picture in dot by dot.
+  paint(c, near, reveal = 1) { const { ctx, s } = this;
+    if (near && near.x > 0) this.disc2(near.x / s, near.y / s, 6);
+    if (reveal < 1) for (let i = 0; i < this.a.length; i++) { const r = Math.sin(i * 12.9898) * 43758.5453; if (r - Math.floor(r) > reveal) this.a[i] = 0; }
+    for (const hot of [0, 1]) { ctx.fillStyle = hot ? c.hot : c.fg; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const i = y * this.w + x; if (this.k[i] === hot && this.a[i] > (B[(y & 3) * 4 + (x & 3)] + .5) / 16) ctx.fillRect(x * s, y * s, s - 1, s - 1); } } }
 }

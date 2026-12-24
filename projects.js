@@ -39,29 +39,37 @@ export const PROJECTS = [
   desc: 'How much of your body can one ring feel? I want to find out which movements, and how small, a ring can pick up, and what it takes to rebuild the whole body from it.',
   how: ['Prior work is mapped: rings already track hands, and small sets of wearables track rough posture', 'First test: simulate a ring on motion-capture bodies and measure the error at every joint', 'Then real recordings, checked against video'],
   fact: 'A first use in mind: movement tracking for footballers without a sensor suit.',
-  draw(g, t) { const cx = g.w * .66 | 0, u = Math.min(1.25, g.h / 72), cy = g.h / 2 | 0, sw = Math.sin(t * 2.2), P = (x, y) => [cx + x * u, cy + y * u];
-    const J = { head: P(0, -25), neck: P(0, -17), hip: P(0, 2), le: P(-9, -9 + sw), re: P(9, -9 - sw), lh: P(-15 - sw, -1 + sw * 3), rh: P(15 - sw, -1 - sw * 3), lk: P(-5 - sw * 4, 14), rk: P(5 + sw * 4, 14), lf: P(-6 - sw * 8, 27), rf: P(6 + sw * 8, 27) };
-    for (const [a, b] of [['neck', 'hip'], ['neck', 'le'], ['le', 'lh'], ['neck', 're'], ['re', 'rh'], ['hip', 'lk'], ['lk', 'lf'], ['hip', 'rk'], ['rk', 'rf']]) for (const o of [0, 1]) g.line(J[a][0] + o, J[a][1], J[b][0] + o, J[b][1], 1);
-    g.disc(J.head[0], J.head[1], Math.round(5 * u), 1); const wave = (t * 16) % 60; for (const k in J) { const d = Math.hypot(J[k][0] - J.lh[0], J[k][1] - J.lh[1]); g.disc(J[k][0], J[k][1], 2, 1, Math.abs(d - wave) < 5 || k === 'lh' ? 1 : 0); }
+  hint: 'Rings already do this in published work',
+  init: () => ({ part: 'rh' }),
+  controls: (s, say) => [['Hand', () => { s.part = 'rh'; say('Rings already do this in published work'); }, true], ['Knee', () => { s.part = 'rk'; say('So far this takes several devices, and it is rough'); }], ['Toe', () => { s.part = 'rf'; say('I found no published ring that does this'); }]],
+  draw(g, t, dt, s) { const cx = g.w * .66 | 0, u = Math.min(1.25, g.h / 72), cy = g.h / 2 | 0, mv = Math.sin(t * 6), P = (x, y) => [cx + x * u, cy + y * u], h = s.part === 'rh' ? mv * 5 : 0, k = s.part === 'rk' ? Math.abs(mv) * 6 : 0, f = s.part === 'rf' ? Math.abs(mv) * 3 : 0;
+    const J = { head: P(0, -25), neck: P(0, -17), hip: P(0, 2), le: P(-9, -9), re: P(9, -9), lh: P(-15, -1), rh: P(16, -5 + h), lk: P(-5, 14), rk: P(5 + k, 14 - k * .6), lf: P(-6, 27), rf: P(6 + k * .3, 27 - k * .4), toe: P(11 + k * .3, 27 - k * .4 - f) };
+    for (const [a, b] of [['neck', 'hip'], ['neck', 'le'], ['le', 'lh'], ['neck', 're'], ['re', 'rh'], ['hip', 'lk'], ['lk', 'lf'], ['hip', 'rk'], ['rk', 'rf'], ['rf', 'toe']]) for (const o of [0, 1]) g.line(J[a][0] + o, J[a][1], J[b][0] + o, J[b][1], 1);
+    g.disc(J.head[0], J.head[1], Math.round(5 * u), 1); const a = J[s.part === 'rf' ? 'toe' : s.part]; g.disc(a[0], a[1], 3, 1, 1); g.disc(J.lh[0], J.lh[1], 2, 1, 1);
     const rx = g.w * .24 | 0, r = Math.min(20, g.h * .27); for (let y = -r - 2; y <= r + 2; y++) for (let x = -r - 2; x <= r + 2; x++) { const d = Math.hypot(x, y); if (d < r && d > r - 6) g.set(rx + x, cy + y, .45 + .5 * (x * Math.cos(t) + y * Math.sin(t)) / r); } g.rect(rx - 3, cy - r - 1, 7, 5, 1, 1);
-    for (let x = rx + r + 5; x < J.lh[0] - 5; x += 3) if (((x - t * 18) % 15 + 15) % 15 < 8) g.set(x, cy + (J.lh[1] - cy) * (x - rx) / (J.lh[0] - rx), 1, 1); } },
+    const amp = s.part === 'rh' ? 7 : s.part === 'rk' ? 3 : 0; for (let x = rx + r + 5; x < J.lh[0] - 5; x++) { const q = (x - rx) / (J.lh[0] - rx), y = cy + (J.lh[1] - cy) * q; if (amp) g.set(x, y + Math.sin(x * .5 + t * 9) * amp * Math.sin(q * Math.PI), 1, 1); else if (x % 4 === 0) g.set(x, y, 1); } if (!amp) g.text('?', (rx + r + J.lh[0]) / 2 - 2, cy - 12, 1, 1); } },
 
-{ name: 'Trial Site Finder', is: 'sa', tag: 'FastAPI, Next.js · Jun to Oct 2026', kind: 'Illustrative', note: 'Private client work',
+{ name: 'AI Clinical Trials Site', is: 'sa', tag: 'FastAPI, Next.js · Jun to Oct 2026', kind: 'Illustrative', note: 'Private client work',
   desc: 'Where should a clinical trial run? I built the feasibility module of this platform. It searches trial registries in parallel, merges duplicates and scores every site from 0 to 100.',
   how: ["Six registry searches run side by side behind one adapter interface", "The same study is matched across registries by ID, then by fuzzy title", "Long jobs run in Celery, with a human review step before anything counts"],
   fact: "22 REST endpoints and an audit log on every manual edit.",
-  draw(g, t) { const n = Math.floor(g.w / 9), scan = (t * 5) % (n + 8), base = g.h - 12; let best = 0; for (let i = 1; i < n; i++) if (noise(i + 3) > noise(best + 3)) best = i;
-    for (let i = 0; i < n; i++) { const s = noise(i + 3), H = scan > i ? s * (base - 14) * ease((scan - i) / 2) : 2, hot = i === best && scan > n; g.rect(2 + i * 9, base - H, 6, H, .25 + s * .75, hot ? 1 : 0); if (hot) g.text((s * 100) | 0, Math.max(0, i * 9 - 1), base - H - 9, 1, 1); g.rect(2 + i * 9, base + 3, 6, 1, .8); } if (scan < n) g.rect(2 + (scan | 0) * 9, 4, 1, base, .5, 1); } },
+  init: () => ({ w: .2, v: [] }),
+  controls: (s, say) => [{ label: 'Experience', end: 'Recent activity', min: 0, max: 100, value: 20, name: 'What matters more when ranking sites', fn: v => { s.w = v / 100; say(''); } }],
+  draw(g, t, dt, s, still) { const n = Math.floor(g.w / 9), base = g.h - 6, k = still ? 1 : Math.min(1, dt * 7); let best = 0; for (let i = 0; i < n; i++) { const goal = noise(i + 3) * (1 - s.w) + noise(i * 3 + 71) * s.w; s.v[i] = (s.v[i] || 0) + (goal - (s.v[i] || 0)) * k; if (s.v[i] > s.v[best]) best = i; }
+    for (let i = 0; i < n; i++) { const v = s.v[i], H = 2 + v * (base - 16) | 0, hot = i === best ? 1 : 0; g.rect(2 + i * 9, base - H, 6, H, .2 + v * .75, hot); if (hot) g.text((v * 100) | 0, Math.max(0, i * 9 - 1), base - H - 9, 1, 1); g.rect(2 + i * 9, base + 2, 6, 1, 1); } } },
 
 { name: 'NiPra', is: 'sa', tag: 'Flutter, FastAPI · Dec 2026', kind: 'Illustrative', note: 'Private repository',
   desc: 'Walk through a metro gate with your face, or a QR code when you would rather not. A working lab prototype: rider app, gate app and admin console.',
   how: ["FastAPI and Postgres behind two Flutter apps built from one codebase", "Face matching runs as its own service, with templates encrypted at rest", "More than 1,300 automated tests across the backend and the apps"],
   fact: "Consent first, delete any time. English and Hindi.",
-  draw(g, t) { const p = (t % 6) / 6, open = ease((p - .3) * 6) * (1 - ease((p - .82) * 7)), cx = g.w / 2 | 0, fl = g.h - 6, d = open * 13 | 0;
+  hint: 'Hands free',
+  init: () => ({ qr: false, t0: null }),
+  controls: (s, say) => [['Face', () => { s.qr = false; s.t0 = null; say('Hands free'); }, true], ['QR code', () => { s.qr = true; s.t0 = null; say('Same gate, no face needed'); }]],
+  draw(g, t, dt, s, still) { if (s.t0 === null) s.t0 = t; const p = still ? .4 : ((t - s.t0) % 6) / 6, open = ease((p - .3) * 6) * (1 - ease((p - .82) * 7)), cx = g.w / 2 | 0, fl = g.h - 6, d = open * 13 | 0;
     g.rect(0, fl, g.w, 6, .22); for (const m of [-1, 1]) { g.rect(cx + m * 25 - 5, fl - 30, 10, 30, .75); g.rect(m < 0 ? cx - 20 : cx + 1 + d, fl - 22, 19 - d, 16, .4); }
     const x = -8 + (p < .28 ? ease(p / .28) * (cx - 30) : p < .42 ? cx - 30 : cx - 30 + ease((p - .42) / .5) * (g.w - cx + 50)) | 0, y = fl - 26;
     g.disc(x, y, 5); g.rect(x - 4, y + 7, 9, 12); g.rect(x - 4 + (t * 5 % 2 | 0), y + 19, 3, 7); g.rect(x + 2 - (t * 5 % 2 | 0), y + 19, 3, 7);
-    if (p > .24 && p < .46) { g.box(x - 9, y - 8, 19, 17, 1, 1); g.line(x - 8, y - 7 + (p * 90 % 15), x + 8, y - 7 + (p * 90 % 15), 1, 1); } g.rect(cx + 23, fl - 26, 5, 5, open > .4 ? 1 : .2, open > .4 ? 1 : 0); } },
+    if (s.qr) for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) g.set(x + 8 + i, y + 5 + j, i % 6 === 0 || j % 6 === 0 || noise(i * 7 + j) > .5 ? 1 : 0, p > .24 && p < .46 ? 1 : 0); else if (p > .24 && p < .46) { g.box(x - 9, y - 8, 19, 17, 1, 1); g.line(x - 8, y - 7 + (p * 90 % 15), x + 8, y - 7 + (p * 90 % 15), 1, 1); } g.rect(cx + 23, fl - 26, 5, 5, open > .4 ? 1 : .2, open > .4 ? 1 : 0); } },
 
 { name: 'Inference Lab', is: 'i', tag: 'vLLM, Prometheus · Dec 2026', kind: 'Measured', link: repo('inference-lab'),
   desc: 'I put monitoring around a language model server, then broke it on purpose. A flood trips the latency alarm. A trickle trips the cost alarm. Neither alarm catches both.',
@@ -80,44 +88,66 @@ export const PROJECTS = [
   desc: 'Scan a code at the table, order, and the kitchen sees it. Built for cafés with bad Wi-Fi: orders queue on the phone and sync when the line returns.',
   how: ["Orders go to an IndexedDB outbox first, then a sync engine sends them", "Row-level security separates restaurants from the first migration", "Customer, kitchen and admin are three separate web apps"],
   fact: "Payments and GST billing are not built yet.",
-  draw(g, t) { const p = t % 8, up = p < 2.4 || p > 5.4, m = g.h / 2 | 0, a = Math.min(30, g.w * .24) | 0; g.box(5, m - 20, 24, 40); for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) if ((i < 3 && j < 3) || (i > 5 && j < 3) || (i < 3 && j > 5) || noise(i * 9 + j) > .55) g.rect(8 + i * 2, m - 9 + j * 2, 2, 2);
-    const e = g.w - 34; g.box(e, m - 20, 30, 40); for (let i = 0; i < 4; i++) g.rect(e + 4, m - 15 + i * 9, i < (p < 2.4 ? 1 : p < 5.8 ? 1 : 4) ? 22 : 0, 5, .8);
-    for (let x = a + 4; x < e - 3; x++) if (up ? x % 3 : Math.abs(x - (a + e) / 2) > 9 && x % 3) g.set(x, m, up ? .8 : .35); if (!up) { const c = (a + e) / 2 | 0; g.line(c - 4, m - 4, c + 4, m + 4, 1, 1); g.line(c + 4, m - 4, c - 4, m + 4, 1, 1); for (let i = 0; i < Math.min(3, (p - 2.4) * 1.3); i++) g.rect(33, m - 14 + i * 5, 9, 3, 1, 1); } else { const q = p < 2.4 ? p / 2.4 : (p - 5.4) / 1.2; for (let i = 0; i < (p < 2.4 ? 1 : 3); i++) { const z = q - i * .15; if (z > 0 && z < 1) g.rect(a + 4 + z * (e - a - 16), m - 2, 9, 4, 1, 1); } } } },
+  init: () => ({ off: false, wait: 2, go: [], got: 0, tick: 0 }),
+  controls: (s, say) => [['Place an order', () => { s.off ? s.wait++ : s.go.push(0); say(s.off ? `${s.wait} waiting on the phone` : 'Straight to the kitchen'); }], ['Cut the Wi-Fi', b => { s.off = !s.off; b.textContent = s.off ? 'Bring it back' : 'Cut the Wi-Fi'; say(s.off ? 'Offline. You can still order.' : 'Back online. Nothing was lost.'); }]], free: true,
+  draw(g, t, dt, s, still) { const m = g.h / 2 | 0, a = 31, e = g.w - 34; s.tick -= dt; if (!s.off && s.wait && s.tick <= 0) { s.wait--; s.go.push(0); s.tick = .35; } s.go = s.go.map(z => still ? 1 : z + dt * .9); if (s.off) s.go = s.go.filter(z => { if (z < .5) { s.wait++; return false; } return true; }); s.got += s.go.filter(z => z >= 1).length; s.go = s.go.filter(z => z < 1);
+    g.box(5, m - 20, 24, 40); for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) if ((i < 3 && j < 3) || (i > 5 && j < 3) || (i < 3 && j > 5) || noise(i * 9 + j) > .55) g.rect(8 + i * 2, m - 9 + j * 2, 2, 2);
+    g.box(e, m - 20, 30, 40); const n = s.got && (s.got % 4 || 4); for (let i = 0; i < n; i++) g.rect(e + 4, m - 16 + i * 9, 22, 5, .8, i === n - 1 ? 1 : 0);
+    for (let x = a + 4; x < e - 3; x++) if (x % 3 && (!s.off || Math.abs(x - (a + e) / 2) > 9)) g.set(x, m, s.off ? .35 : .8);
+    if (s.off) { const c = (a + e) / 2 | 0; g.line(c - 5, m - 5, c + 5, m + 5, 1, 1); g.line(c + 5, m - 5, c - 5, m + 5, 1, 1); } for (let i = 0; i < Math.min(8, s.wait); i++) g.rect(33, m - 6 - i * 4, 9, 3, 1, 1); for (const z of s.go) g.rect(a + 4 + z * (e - a - 16), m - 2, 9, 5, 1, 1); } },
 
 { name: 'CPH for LeetCode', is: 's', tag: 'TypeScript, Python · Oct 2026', kind: 'Illustrative', link: repo('LeetCodeExtension-CPH-OpenProject'),
   desc: 'A VS Code extension that judges LeetCode solutions on your own machine. When the examples pass, it stress-tests against a brute force until it finds the input that breaks you.',
   how: ["Generates the C++ or Python harness, so you only write the method", "Every run gets its own process group, so a timeout kills everything it started", "Time and memory limits are enforced on Linux and macOS"],
   fact: "Rebuilt from a 2024 prototype, now with 66 tests.",
-  draw(g, t) { const cols = Math.floor((g.w - 4) / 16), rows = Math.floor((g.h - 4) / 11), n = cols * rows, bad = Math.floor(n * .72), k = Math.min((t * 9) % (bad + 22), bad); for (let i = 0; i < n; i++) { const x = 4 + (i % cols) * 16, y = 4 + (i / cols | 0) * 11; if (i < k) g.text('AC', x, y, 1); else if (i === bad && k === bad) { g.rect(x - 2, y - 2, 15, 11, 1, 1); for (const [c, o] of [['W', 0], ['A', 6]]) g.text(c, x + o, y, 0); } else for (let q = 0; q < 11; q += 3) g.set(x + q, y + 3); } } },
+  hint: 'It finds the input that breaks you',
+  init: () => ({ bug: true, t0: null }),
+  controls: (s, say) => [['Buggy solution', () => { s.bug = true; s.t0 = null; say('It finds the input that breaks you'); }, true], ['Correct solution', () => { s.bug = false; s.t0 = null; say('Every test accepted'); }]],
+  draw(g, t, dt, s, still) { if (s.t0 === null) s.t0 = t; const cols = Math.floor((g.w - 4) / 16), rows = Math.floor((g.h - 4) / 11), n = cols * rows, bad = s.bug ? Math.floor(n * .72) : n, k = still ? bad : Math.min((t - s.t0) * 26, bad);
+    for (let i = 0; i < n; i++) { const x = 4 + (i % cols) * 16, y = 4 + (i / cols | 0) * 11; if (i < Math.floor(k)) g.text('AC', x, y, 1); else if (i === bad && k >= bad) { g.rect(x - 2, y - 2, 15, 11, 1, 1); g.text('WA', x, y, 0); } else for (let q = 0; q < 11; q += 3) g.set(x + q, y + 3); } } },
 
 { name: 'MiraComix', is: 'sa', tag: 'Flask, Gemini, FLUX · 2025', kind: 'Illustrative', link: repo('Comic-Generator-MIRANETWORK'),
   desc: 'Send a chat, get back a four-panel comic starring the people in it. Works on the web and as a Telegram bot.',
   how: ["Gemini writes the script as structured JSON, FLUX draws the panels", "Model calls get their own thread pool, so waiting jobs cannot starve them", "Progress streams to the browser over server-sent events"],
   fact: "Began as a team project at Geek Gazette.",
-  draw(g, t) { const p = t % 9, w = (g.w - 9) / 2 | 0, h = (g.h - 9) / 2 | 0; [0, 1, 2, 3].forEach(i => { const x = 3 + (i % 2) * (w + 3), y = 3 + (i >> 1) * (h + 3), a = ease((p - .4 - [.2, 1.6, 1, 2.4][i]) / 1.2); g.box(x, y, w, h);
-      for (let j = 1; j < h - 1; j++) for (let k = 1; k < w - 1; k++) g.set(x + k, y + j, a * (.1 + .32 * (i % 2 ? j / h : 1 - j / h))); if (a < .5) return;
-      const m = x + w / 2 | 0, b = y + h - 2; for (const q of i === 3 ? [0] : [-11, 11]) { g.disc(m + q, b - 9, 4, 1); g.rect(m + q - 5, b - 4, 11, 5, 1); g.set(m + q - 2, b - 9, 0); g.set(m + q + 2, b - 9, 0); }
-      if (a > .9 && i !== 2) { g.rect(x + 3, y + 3, 15, 5, 1, 1); g.set(x + 15, y + 8, 1, 1); } }); } },
+  init: () => ({ n: 0, t0: null }),
+  controls: (s, say) => [['Draw another', () => { s.n++; s.t0 = null; say('Four panels, side by side'); }]],
+  draw(g, t, dt, s, still) { if (s.t0 === null) s.t0 = t; const p = still ? 9 : t - s.t0, w = (g.w - 9) / 2 | 0, h = (g.h - 9) / 2 | 0; [0, 1, 2, 3].forEach(i => { const x = 3 + (i % 2) * (w + 3), y = 3 + (i >> 1) * (h + 3), a = ease((p - .4 - [.2, 1.6, 1, 2.4][(i + s.n) % 4]) / 1.2); g.box(x, y, w, h);
+      for (let j = 1; j < h - 1; j++) for (let k = 1; k < w - 1; k++) g.set(x + k, y + j, a * (.1 + .32 * ((i + s.n) % 2 ? j / h : 1 - j / h))); if (a < .5) return;
+      const m = x + w / 2 | 0, b = y + h - 2; for (const q of [[-11, 11], [0], [-14, 0, 14], [-8, 8]][(i + s.n * 3) % 4]) { g.disc(m + q, b - 9, 4, 1); g.rect(m + q - 5, b - 4, 11, 5, 1); g.set(m + q - 2, b - 9, 0); g.set(m + q + 2, b - 9, 0); }
+      if (a > .9 && (i + s.n) % 4 !== 2) { g.rect(x + 3, y + 3, 15, 5, 1, 1); g.set(x + 15, y + 8, 1, 1); } }); } },
 
 { name: 'QuantAI', is: 's', tag: 'FastAPI, React · Sep 2026', kind: 'Illustrative', note: 'Private repository',
   desc: 'A backtester and market mood dashboard for Indian stocks. It runs a moving-average strategy on real daily prices.',
   fact: 'Prices are real. The mood feed runs on simulated posts by default.',
-  draw(g, t) { const n = Math.floor(g.w / 5), o = Math.floor(t * 3), P = i => g.h * .5 + Math.sin(i * .16) * g.h * .2 + Math.sin(i * .43) * g.h * .09 + (noise(i) - .5) * 7, avg = (i, k) => { let s = 0; for (let j = 0; j < k; j++) s += P(i - j); return s / k; };
-    for (let i = 0; i < n; i++) { const a = P(i + o), b = P(i + o + 1), x = i * 5 + 1; g.line(x + 1, Math.min(a, b) - 3, x + 1, Math.max(a, b) + 3, .8); g.rect(x, Math.min(a, b), 3, Math.max(2, Math.abs(a - b)), b < a ? .95 : .4); if (i) g.line(x - 4, avg(i + o - 1, 9), x + 1, avg(i + o, 9), 1, 1); } } },
+  hint: '9-day average',
+  init: () => ({ n: 9 }),
+  controls: (s, say) => [{ label: 'Quick', end: 'Smooth', min: 2, max: 30, value: 9, name: 'Days in the moving average', fn: v => { s.n = v; say(`${v}-day average`); } }],
+  draw(g, t, dt, s) { const n = Math.floor(g.w / 5), o = Math.floor(t * 3), P = i => g.h * .5 + Math.sin(i * .16) * g.h * .2 + Math.sin(i * .43) * g.h * .09 + (noise(i) - .5) * 7, avg = (i, k) => { let s = 0; for (let j = 0; j < k; j++) s += P(i - j); return s / k; };
+    for (let i = 0; i < n; i++) { const a = P(i + o), b = P(i + o + 1), x = i * 5 + 1; g.line(x + 1, Math.min(a, b) - 3, x + 1, Math.max(a, b) + 3, .8); g.rect(x, Math.min(a, b), 3, Math.max(2, Math.abs(a - b)), b < a ? .95 : .4); if (i) g.line(x - 4, avg(i + o - 1, s.n), x + 1, avg(i + o, s.n), 1, 1); } } },
 
 { name: 'Krishi Mitra AI', is: 'sa', tag: 'Flask, React, Prophet · 2025', kind: 'Illustrative', link: repo('Krishi-Mitra-AI'),
   desc: 'Sell the wheat now, or wait? Farmers ask in Hindi or English, by text or voice. Separate agents check price, news and spoilage, then a supervisor gives one answer.',
   fact: '15-day price forecasts, with the reasons shown.',
-  draw(g, t) { const h = g.h * .62 | 0; g.disc(g.w * .8 | 0, h * .42 | 0, 9, (x, y) => .9 - (y + 1) * .2); for (let y = h; y < g.h; y++) for (let x = 0; x < g.w; x++) { const d = (y - h + 2) / (g.h - h), u = (x - g.w / 2) / d; g.set(x, y, Math.sin(u * .22) > 0 ? .55 : .12); }
-    const n = g.w - 12, cut = n * .6, k = Math.min(n, (t * 34) % (n + 60)); for (let i = 0; i < k; i++) { const v = h * .62 - Math.sin(i * .07) * 4 - Math.sin(i * .19) * 2 - i * .1; if (i < cut) { g.set(6 + i, v); g.set(6 + i, v + 1); } else { const f = (i - cut) * .11; for (let j = -f; j <= f; j++) g.set(6 + i, v + j, .3, 1); g.set(6 + i, v, 1, 1); } } } },
+  hint: 'Day 7 of 15',
+  init: () => ({ d: 7 }),
+  controls: (s, say) => [{ label: 'Tomorrow', end: 'Two weeks', min: 1, max: 15, value: 7, name: 'Days ahead', fn: v => { s.d = v; say(`Day ${v} of 15`); } }],
+  draw(g, t, dt, s) { const h = g.h * .62 | 0; g.disc(g.w * .14 | 0, h * .24 | 0, 7, (x, y) => .9 - (y + 1) * .2); for (let y = h; y < g.h; y++) for (let x = 0; x < g.w; x++) { const d = (y - h + 2) / (g.h - h), u = (x - g.w / 2) / d; g.set(x, y, Math.sin(u * .22) > 0 ? .55 : .12); }
+    const n = g.w - 12, cut = n * .6, k = cut + (n - cut) * s.d / 15 | 0; for (let i = 0; i < k; i++) { const v = h * .62 - Math.sin(i * .07) * 4 - Math.sin(i * .19) * 2 - i * .1; if (i < cut) { g.set(6 + i, v); g.set(6 + i, v + 1); } else { const f = (i - cut) * .11; for (let j = -f; j <= f; j++) g.set(6 + i, v + j, .3, 1); g.set(6 + i, v, 1, 1); } } } },
 
 { name: 'Stock sentiment', is: 'a', tag: 'Python · Summer 2024', kind: 'Illustrative', link: repo('OpenProject_Finance_Stock_Sentiment_Analysis'),
   desc: 'Can headlines hint at tomorrow’s price? This one reads the news with TextBlob and VADER, adds technical indicators and trains models to call buy or sell.',
   fact: 'Finance Club open project, IIT Roorkee.',
-  draw(g, t) { const n = Math.floor((g.h - 6) / 5), c = g.w / 2 | 0; for (let i = 0; i < n; i++) { const s = Math.sin(i * 2.4 + 1) * .6 + Math.sin(t * .8 + i) * .35, l = Math.abs(s) * (c - 8); g.rect(s > 0 ? c + 2 : c - 1 - l, 4 + i * 5, l, 3, s > 0 ? 1 : .45, s > 0 ? 1 : 0); } g.rect(c, 2, 1, g.h - 4, .9); } },
+  init: () => ({ b: 0, v: 0 }),
+  controls: (s, say) => [['Bad news', () => { s.b = -.55; say('Leaning towards sell'); }], ['Mixed', () => { s.b = 0; say('No clear call'); }, true], ['Good news', () => { s.b = .55; say('Leaning towards buy'); }]],
+  hint: 'No clear call',
+  draw(g, t, dt, s, still) { s.v += (s.b - s.v) * (still ? 1 : Math.min(1, dt * 6)); const n = Math.floor((g.h - 6) / 5), c = g.w / 2 | 0; for (let i = 0; i < n; i++) { const q = Math.max(-1, Math.min(1, Math.sin(i * 2.4 + 1) * .5 + Math.sin(t * .8 + i) * .2 + s.v)), l = Math.abs(q) * (c - 8); g.rect(q > 0 ? c + 2 : c - 1 - l, 4 + i * 5, l, 3, q > 0 ? 1 : .45, q > 0 ? 1 : 0); } g.rect(c, 2, 1, g.h - 4, .9); } },
 
 { name: 'Movie Chain', is: 's', tag: 'Solidity, Flutter · Jul 2024', kind: 'Illustrative', link: repo('HackOnBlocks24'),
   desc: 'Film rights and ownership kept on a blockchain, so every licence and transfer leaves a public record. Built for HackOnBlocks 2024.',
   fact: 'One of several Solidity projects from that summer, with a voting app and a lottery.',
-  draw(g, t) { const o = (t * 9) % 32, m = g.h / 2 | 0; for (let i = -1; i < g.w / 32 + 1; i++) { const x = i * 32 - o | 0, id = i + Math.floor(t * 9 / 32), hot = ((id % 4) + 4) % 4 === 1 ? 1 : 0; g.box(x, m - 14, 26, 28, 1, hot); for (let k = 0; k < 5; k++) { g.rect(x + 3 + k * 5, m - 11, 2, 2, .8); g.rect(x + 3 + k * 5, m + 9, 2, 2, .8); } for (let j = 0; j < 14; j++) for (let k = 0; k < 20; k++) g.set(x + 3 + k, m - 7 + j, .1 + .7 * noise((id + 99) * 7 + (k >> 2) + (j >> 2) * 9), hot); g.rect(x + 27, m - 1, 4, 2, 1); } } }
+  init: () => ({ n: 3, x: 0, own: 1 }),
+  controls: (s, say) => [['Transfer the rights', () => { s.n++; s.own = s.n - 1; say(`Block ${s.n} added. The old ones stay.`); }]],
+  draw(g, t, dt, s, still) { const m = g.h / 2 | 0, fit = Math.max(1, Math.floor((g.w - 8) / 32)), goal = Math.max(0, s.n - fit) * 32; s.x += (goal - s.x) * (still ? 1 : Math.min(1, dt * 6));
+    for (let i = Math.max(0, s.n - fit - 2); i < s.n; i++) { const x = 6 + i * 32 - s.x | 0, hot = i === s.own ? 1 : 0; g.box(x, m - 14, 26, 28, 1, hot); for (let k = 0; k < 5; k++) { g.rect(x + 3 + k * 5, m - 11, 2, 2, .8, hot); g.rect(x + 3 + k * 5, m + 9, 2, 2, .8, hot); } for (let j = 0; j < 14; j++) for (let k = 0; k < 20; k++) g.set(x + 3 + k, m - 7 + j, .1 + .7 * noise((i + 99) * 7 + (k >> 2) + (j >> 2) * 9), hot); if (i < s.n - 1) g.rect(x + 27, m - 1, 4, 2, 1); } } }
 ];

@@ -1,6 +1,7 @@
 import { stage, digits, Grid, glyph, motion, setPaused } from './dots.js';
 import { CPU } from './cpu.js';
 import { PROJECTS } from './projects.js';
+import { JOBS, paintJob } from './jobs.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const press = (group, btn) => group.forEach(b => b.setAttribute('aria-pressed', b === btn));
 const root = document.documentElement;
@@ -34,29 +35,48 @@ const beat = v => { const d = v - Math.floor(v) - .5; return Math.exp(-260 * d *
 const eeg = (u, ch, t) => Math.sin(u * 9 + ch * 1.7 - t * 2.1) * .45 + Math.sin(u * 23 + ch * 4.1 - t * 3.7) * .3 + Math.sin(u * 51 - ch * 2.3 - t * 6) * .2 + beat(u * 3 - t * .35 + ch * .13) * 1.5;
 const pointer = (el, p = { x: -999, y: -999 }) => { el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); p.x = e.clientX - r.left; p.y = e.clientY - r.top; }); el.addEventListener('pointerleave', () => p.x = p.y = -999); return p; };
 
-/* Hero: requests flow into three servers. One goes down, its lanes move over, the output never stops. */
-{ const N = 15, lane = Array.from({ length: N }, (_, i) => ({ home: Math.floor(i / 5), at: Math.floor(i / 5) })); let down = -1, last = 2, timer = 3.5;
-  const fail = () => { last = down = (last + 1) % 3; timer = 4; };
-  const art = stage($('#hero-canvas'), (c, w, h, t, dt, k) => {
-    if (!motion.paused && (timer -= dt) < 0) { if (down < 0) fail(); else { down = -1; timer = 3; } }
-    const small = w < 700, step = small ? 6 : 8, sw = small ? 58 : Math.min(170, w * .13), cell = sw / 17, sh = cell * 7, X = w * (small ? .6 : .68), cy = i => h * (.2 + .3 * i), end = X + sw + (small ? 40 : 120);
+/* Hero: requests flow into three servers. Click one to take it down: its lanes move over and nothing is lost. */
+{ const N = 15, lane = Array.from({ length: N }, (_, i) => ({ home: Math.floor(i / 5), at: Math.floor(i / 5) })), down = [false, false, false], cv = $('#hero-canvas'), btn = $('#unplug'), out = $('#served'), p = pointer(cv);
+  let auto = true, timer = 3.5, turn = 0, flow = 2.2, served = 0, box = [], shown = '';
+  const up = () => down.filter(d => !d).length;
+  const label = () => { btn.textContent = up() ? 'Unplug a server' : 'Plug them back in'; const s = `${Math.floor(served).toLocaleString('en-IN')} answered, 0 lost${up() ? '' : ', the rest are waiting'}`; if (s !== shown) out.textContent = shown = s; };
+  const flip = i => { auto = false; down[i] = !down[i]; label(); art.kick(); };
+  const hit = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return box.findIndex(b => x > b[0] - 8 && x < b[0] + b[2] + 8 && y > b[1] - 8 && y < b[1] + b[3] + 8); };
+  cv.addEventListener('click', e => { const i = hit(e); if (i >= 0) flip(i); }); cv.addEventListener('pointermove', e => cv.style.cursor = hit(e) >= 0 ? 'pointer' : '');
+  btn.onclick = () => { if (up()) { flip([1, 0, 2].find(i => !down[i])); } else { down.fill(false); auto = false; label(); art.kick(); } };
+  const art = stage(cv, (c, w, h, t, dt, k) => {
+    if (auto && !motion.paused && (timer -= dt) < 0) { if (up() === 3) { down[turn++ % 3] = true; timer = 3; } else { down.fill(false); timer = 3.5; } }
+    const live = up(); if (live) { flow += dt; served += dt * 42; } label();
+    const small = w < 700, step = small ? 6 : 8, sw = small ? 58 : Math.min(170, w * .13), cell = sw / 17, sh = cell * 7, X = w * (small ? .6 : .68), cy = i => h * (.2 + .3 * i), end = X + sw + (small ? 40 : 120); box = [0, 1, 2].map(i => [X, cy(i) - sh / 2, sw, sh]); const over = box.findIndex(b => p.x > b[0] - 8 && p.x < b[0] + b[2] + 8 && p.y > b[1] - 8 && p.y < b[1] + b[3] + 8);
     lane.forEach((l, i) => {
-      const goal = l.home === down ? (down === 1 ? (i % 2 ? 0 : 2) : 1) : l.home, moved = goal !== l.home; l.at = motion.paused ? goal : l.at + (goal - l.at) * Math.min(1, dt * 5);
+      const goal = !down[l.home] || !live ? l.home : [0, 1, 2].filter(j => !down[j]).sort((a, b) => Math.abs(a - l.home) - Math.abs(b - l.home) || (i % 2 ? a - b : b - a))[0], moved = goal !== l.home; l.at = motion.paused ? goal : l.at + (goal - l.at) * Math.min(1, dt * 5);
       const y0 = h * (.06 + .88 * i / (N - 1)), y1 = cy(l.at) + ((i % 5) - 2) * cell * 1.1;
       for (let x = step / 2; x < X - 6; x += step) {
-        const u = x / X, e = u * u * u * (u * (6 * u - 15) + 10), f = (x / step - t * (9 + i % 4 * 2) + i * 7.3) % 19, on = (f + 19) % 19 < 6, s = step * (on ? .6 : .26);
-        c.fillStyle = on && moved ? k.hot : k.fg; c.globalAlpha = on ? 1 : .35; c.fillRect(x, y0 + (y1 - y0) * e - s / 2, s, s);
+        const u = x / X, e = u * u * u * (u * (6 * u - 15) + 10), f = (x / step - flow * (9 + i % 4 * 2) + i * 7.3) % 19, on = (f + 19) % 19 < 6, s = step * (on ? .6 : .26); let y = y0 + (y1 - y0) * e;
+        const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); if (d < 70 && over < 0) y += (dy < 0 ? -1 : 1) * (1 - d / 70) ** 2 * 34;
+        c.fillStyle = on && (moved || !live) ? k.hot : k.fg; c.globalAlpha = on ? 1 : .35; c.fillRect(x, y - s / 2, s, s);
       }
     });
     c.globalAlpha = 1;
-    for (let i = 0; i < 3; i++) { const top = cy(i) - sh / 2, dead = i === down;
-      for (let a = 0; a < 17; a++) for (let b = 0; b < 7; b++) { const edge = !a || !b || a === 16 || b === 6; let z = .78, f = k.fg;
-        if (dead) { if (!edge || (a + b) % 2) continue; f = k.dim; z = .5; } else if (!edge) { const v = Math.sin(a * 12.9 + b * 78.2 + i * 37 + Math.floor(t * 7)) * 43758.5; z = a > 13 ? .7 : v - Math.floor(v) > .55 ? .62 : .2; if (a > 13 && b === 3) f = k.hot; }
+    for (let i = 0; i < 3; i++) { const top = cy(i) - sh / 2, dead = down[i], lit = over === i;
+      for (let a = 0; a < 17; a++) for (let b = 0; b < 7; b++) { const edge = !a || !b || a === 16 || b === 6; let z = .78, f = lit && edge ? k.hot : k.fg;
+        if (dead) { if (!edge || (a + b) % 2) continue; f = lit ? k.hot : k.dim; z = .5; } else if (!edge) { const v = Math.sin(a * 12.9 + b * 78.2 + i * 37 + Math.floor(t * 7)) * 43758.5; z = a > 13 ? .7 : v - Math.floor(v) > .55 ? .62 : .2; if (a > 13 && b === 3) f = k.hot; }
         c.fillStyle = f; c.fillRect(X + a * cell, top + b * cell, cell * z, cell * z); }
       if (!dead) for (let x = X + sw + 8; x < end; x += step) { const u = (x - X - sw) / (end - X - sw), e = u * u * (3 - 2 * u); c.fillStyle = k.fg; c.globalAlpha = .6; c.fillRect(x, cy(i) + (h / 2 - cy(i)) * e - 1.5, 3, 3); c.globalAlpha = 1; } }
-    for (let x = end + (t * 40) % (step * 1.6); x < w; x += step * 1.6) { c.fillStyle = k.fg; const s = step * .7; c.fillRect(x, h / 2 - s / 2, s, s); }
-  }, { still: 2.2 });
-  $('#unplug').onclick = () => { fail(); art.kick(); }; }
+    if (live) for (let x = end + (flow * 40) % (step * 1.6); x < w; x += step * 1.6) { c.fillStyle = k.fg; const s = step * .7; c.fillRect(x, h / 2 - s / 2, s, s); }
+  }, { still: 2.2 }); }
+
+/* Shared: buttons and sliders under a dot picture. list items are [name, onclick, pressed] or a slider object. */
+function controls(ctl, spec, state, kick) {
+  ctl.replaceChildren(); if (!spec.controls) return; const msg = document.createElement('span'); msg.setAttribute('aria-live', 'polite'); msg.textContent = spec.hint || '';
+  const list = spec.controls(state, m => { msg.textContent = m; kick(); }), group = !spec.free && list.length > 1, bs = [];
+  for (const x of list) if (Array.isArray(x)) { const [name, fn, on] = x, b = document.createElement('button'); b.textContent = name; if (group) b.setAttribute('aria-pressed', !!on); b.onclick = () => { fn(b); if (group) press(bs, b); kick(); }; bs.push(b); ctl.append(b); }
+    else { const l = document.createElement('label'), i = document.createElement('input'); Object.assign(i, { type: 'range', min: x.min, max: x.max, value: x.value }); i.setAttribute('aria-label', x.name); i.oninput = () => { x.fn(+i.value); kick(); }; l.append(x.label, i, x.end); ctl.append(l); }
+  ctl.append(msg);
+}
+
+/* Internship pictures */
+$$('.job-fig').forEach(f => { const job = JOBS[f.dataset.job], state = job.init(), cv = $('canvas', f), p = pointer(cv), paint = paintJob(job, state); const s = stage(cv, (c, w, h, t, dt, k) => paint(c, w, h, t, dt, k, motion.paused, p), { still: 2 }); controls($('.v-ctl', f), job, state, () => s.kick()); });
 
 /* Quantisation experiment. Post-training AUROC, seed 0, from the paper's generated values. */
 const AUROC = { 32: { 32: .893, 8: .893, 4: .892, 3: .892, 2: .865 }, 8: { 32: .641, 8: .642, 4: .634, 3: .612, 2: .491 } };
@@ -85,8 +105,12 @@ for (const [id, key] of [['#wbits', 'w'], ['#abits', 'a']]) $$(id + ' button').f
 function drawDigits() { $$('.counts .digits').forEach(c => digits(c, c.dataset.n)); updateQuant(); }
 drawDigits(); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawDigits, 120); });
 
-/* Run a figure the first time it is seen */
+
+/* Run something the first time it is seen */
 const once = (el, fn) => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { threshold: .5 }); o.observe(el); };
+
+/* Record numbers count up once */
+$$('.counts .digits').forEach(c => once(c, () => { if (motion.paused) return; const n = c.dataset.n, d = (n.split('.')[1] || '').length, t0 = performance.now(); const f = now => { const u = Math.min(1, (now - t0) / 1100), v = (n * (1 - (1 - u) ** 3)).toFixed(d); digits(c, u < 1 ? v.padStart(n.length, '0') : n, u < 1); if (u < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }));
 
 /* Latency race, at true speed */
 { const fig = $('#race'), bars = $$('.bars li', fig).map(li => ({ ms: +li.dataset.ms, i: $('i', li) })); let id = 0;
@@ -127,10 +151,11 @@ const once = (el, fn) => { const o = new IntersectionObserver(([e]) => { if (e.i
   $('[data-a=reset]', fig).onclick = () => { cpu = new CPU(); stop('ready'); show(); };
   show(); once(fig, () => motion.paused || cpu.cycle || start()); }
 
+let openProject;
 /* Software catalogue. On a phone the panel opens under the row it belongs to. */
 { const rows = $('#rows'), view = $('#view'), home = view.parentElement, small = matchMedia('(max-width:860px)'); let cur = 0, state = {};
   PROJECTS.forEach((p, i) => { const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('span'), g = document.createElement('span'); n.textContent = p.name; g.textContent = p.tag; g.className = p.now ? 'mono now' : 'mono dim'; b.append(n, g); b.setAttribute('aria-controls', 'view'); b.onclick = () => pick(i, true); li.append(b); rows.append(li); });
-  const s = stage($('#v-canvas'), (c, w, h, t, dt, k) => { const g = new Grid(c, w, h, w < 500 ? 3 : 4); PROJECTS[cur].draw(g, t, dt, state, motion.paused); g.paint(k); }, { still: 3.4 });
+  const vp = pointer($('#v-canvas')); const s = stage($('#v-canvas'), (c, w, h, t, dt, k) => { const g = new Grid(c, w, h, w < 500 ? 3 : 4); PROJECTS[cur].draw(g, t, dt, state, motion.paused); g.paint(k, vp, motion.paused ? 1 : t / .5); }, { still: 3.4 });
   const place = () => small.matches ? rows.children[cur].append(view) : home.append(view);
   function pick(i, user) {
     const p = PROJECTS[i], before = rows.children[i].getBoundingClientRect().top; cur = i; state.a?.pause(); state = p.init?.() ?? {};
@@ -138,10 +163,12 @@ const once = (el, fn) => { const o = new IntersectionObserver(([e]) => { if (e.i
     if (user && small.matches) scrollBy({ top: rows.children[i].getBoundingClientRect().top - before, behavior: 'instant' });
     $('#v-name').textContent = p.name; $('#v-tag').textContent = p.kind; $('#v-desc').textContent = p.desc; $('#v-how').replaceChildren(...(p.how || []).map(x => { const li = document.createElement('li'); li.textContent = x; return li; })); $('#v-fact').textContent = p.fact; $('#v-canvas').setAttribute('aria-label', `Moving dot picture of ${p.name}`);
     const link = $('#v-link'); link.textContent = p.note || ''; if (p.link) { const a = document.createElement('a'); a.href = p.link[0]; a.textContent = p.link[1] + ' ↗'; link.append(a); }
-    const ctl = $('#v-ctl'); ctl.replaceChildren(); if (p.controls) { const msg = document.createElement('span'); msg.setAttribute('aria-live', 'polite'); msg.textContent = p.hint || ''; const list = p.controls(state, m => { msg.textContent = m; s.kick(); }), bs = list.map(([name, fn, on]) => { const b = document.createElement('button'); b.textContent = name; if (list.length > 1) b.setAttribute('aria-pressed', !!on); b.onclick = () => { fn(); if (list.length > 1) press(bs, b); }; return b; }); ctl.append(...bs, msg); }
+    controls($('#v-ctl'), p, state, () => s.kick());
     s.restart();
   }
   small.addEventListener('change', place); pick(0);
+  rows.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d || !e.target.matches('#rows > li > button')) return; const seen = [...rows.children].filter(l => !l.hidden), i = seen.indexOf(rows.children[cur]) + d; if (!seen[i]) return; e.preventDefault(); const b = $('button', seen[i]); pick([...rows.children].indexOf(seen[i]), true); b.focus({ preventScroll: true }); });
+  openProject = i => { if (rows.children[i].hidden) $('#filter button').click(); pick(i); rows.children[i].scrollIntoView({ block: small.matches ? 'start' : 'center' }); $('button', rows.children[i]).focus({ preventScroll: true }); };
   const chips = $$('#filter button');
   chips.forEach(b => b.onclick = () => { press(chips, b); const f = b.dataset.f; PROJECTS.forEach((p, i) => rows.children[i].hidden = !p.is.includes(f)); if (rows.children[cur].hidden) pick(PROJECTS.findIndex(p => p.is.includes(f))); }); }
 
@@ -159,3 +186,15 @@ const once = (el, fn) => { const o = new IntersectionObserver(([e]) => { if (e.i
 
 /* Sections rise once as they enter */
 { const els = $$('.split-head > *, .panel, .work-text, .work figure, .cat, .job, .counts li, .two > div, .record > h2, .write'); const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); els.forEach(e => { e.classList.add('rise'); o.observe(e); }); }
+
+/* Search: Ctrl K, / or the magnifier */
+{ const box = $('#palette'), q = $('#pal-q'), ul = $('#pal-list'); let hits = [], at = 0;
+  const go = h => () => { location.hash = h; };
+  const all = [...PROJECTS.map((p, i) => [p.name, p.tag, () => openProject(i)]), ...$$('#menu a').map(a => [a.textContent, 'Section', go(a.hash)]), ...$$('.toc a').map(a => [a.firstChild.textContent, 'Research', go(a.hash)]), ['Download CV', 'PDF', () => $('.cv').click()], ['Write to me', 'Email', () => $('#write').click()], ['GitHub', 'Link', () => open('https://github.com/mir4gee', '_blank', 'noopener')], ['LinkedIn', 'Link', () => open('https://www.linkedin.com/in/kushagraiitr2027/', '_blank', 'noopener')], ['Switch theme', 'Light or dark', () => themeBtn.click()], ['Pause or play motion', 'Setting', () => motionBtn.click()]];
+  const mark = () => { [...ul.children].forEach((l, i) => l.setAttribute('aria-selected', i === at)); q.setAttribute('aria-activedescendant', hits.length ? 'pal-' + at : ''); ul.children[at]?.scrollIntoView({ block: 'nearest' }); };
+  const run = i => { const h = hits[i]; if (!h) return; box.close(); h[2](); };
+  const list = () => { const w = q.value.toLowerCase().split(/\s+/).filter(Boolean); hits = all.filter(a => w.every(x => (a[0] + ' ' + a[1]).toLowerCase().includes(x))); at = 0; ul.replaceChildren(...hits.map((h, i) => { const l = document.createElement('li'), s = document.createElement('span'); l.id = 'pal-' + i; l.setAttribute('role', 'option'); s.className = 'mono dim'; s.textContent = h[1]; l.append(h[0], s); l.onclick = () => run(i); l.onpointermove = () => { if (at !== i) { at = i; mark(); } }; return l; })); if (!hits.length) { const l = document.createElement('li'); l.textContent = 'Nothing by that name. Try "rust" or "research".'; l.className = 'none'; ul.append(l); } mark(); };
+  const show = () => { if (box.open) return; q.value = ''; box.showModal(); list(); };
+  $('#find').onclick = show; q.oninput = list; box.onclick = e => { if (e.target === box) box.close(); };
+  q.onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d && hits.length) { e.preventDefault(); at = (at + d + hits.length) % hits.length; mark(); } else if (e.key === 'Enter') { e.preventDefault(); run(at); } };
+  addEventListener('keydown', e => { if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !e.target.closest('input'))) { e.preventDefault(); show(); } }); }

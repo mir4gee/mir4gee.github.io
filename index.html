@@ -33,11 +33,13 @@ if(t==='dark'||t==='light')d.dataset.theme=t})();
     <a href="#software">Software</a><a href="#work">Work</a><a href="#inference">Inference</a><a href="#research">Research</a><a href="#record">Record</a><a href="#contact">Contact</a>
   </nav>
   <div class="tools">
+    <button class="icon find" id="find" aria-label="Search this site (Ctrl K)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5L14.5 14.5"/></svg></button>
     <button class="icon" id="motion" aria-pressed="false" aria-label="Pause motion"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M5 3v10M11 3v10"/><path class="play" d="M5 3l8 5-8 5z"/></svg></button>
     <button class="icon" id="theme" aria-label="Switch to dark theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="half" d="M8 2a6 6 0 0 1 0 12z"/></svg></button>
     <a class="btn solid cv" href="Kushagra_Agrawal_Resume.pdf" download>Download CV ↓</a>
     <button class="btn line menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
+<i class="progress" aria-hidden="true"></i>
 </header>
 
 <main>
@@ -46,7 +48,7 @@ if(t==='dark'||t==='light')d.dataset.theme=t})();
     <h1>Software that<br>keeps running.</h1>
     <p class="mono dim">Kushagra Agrawal<br>Software, AI and inference<br>IIT Roorkee, India</p>
   </div>
-  <div class="hero-art"><canvas id="hero-canvas" role="img" aria-label="Illustration: requests flow into three servers. When one goes down, its requests move to the others and the output never stops"></canvas><button class="btn line" id="unplug">Unplug a server</button></div>
+  <div class="hero-art"><canvas id="hero-canvas" role="img" aria-label="Illustration: requests flow into three servers. When one goes down, its requests move to the others and the output never stops"></canvas><div class="hero-ctl"><p class="mono" id="served"></p><button class="btn line" id="unplug">Unplug a server</button></div></div>
   <div class="hero-foot">
     <div>
       <p class="lede"><b>I build software, AI, and the inference underneath it.</b> Backends and billing for a live API. Talking avatars in real time. A GPU pool that survives a machine leaving mid-answer, and a brain-signal model running on a small edge board.</p>
@@ -58,14 +60,14 @@ if(t==='dark'||t==='light')d.dataset.theme=t})();
     <li><b>Google</b><span>Software engineering intern, summer 2026</span></li>
     <li><b>Athira</b><span>AI backend, May 2026 to now</span></li>
     <li><b>Finrep AI</b><span>Backend intern, early 2026</span></li>
-    <li><b>IIT Roorkee</b><span>B.Tech., class of 2027, CGPA 9.175</span></li>
+    <li><b>IIT Roorkee</b><span>B.Tech., class of 2027, CGPA 9.078</span></li>
   </ul>
 </section>
 
 <section class="ink software" id="software" aria-labelledby="soft-h">
   <div class="split-head">
     <h2 id="soft-h">Eleven things built,<br>two in progress.</h2>
-    <p><b>Pick a row</b> to see what it does and how it is put together. You can unplug a GPU, break a server and hear a tiny voice.</p>
+    <p><b>Pick a row</b> to see what it does and how it is put together. They all have something to press: cut the Wi-Fi, break a server, hear a tiny voice.</p>
   </div>
   <div class="topics" id="filter" role="group" aria-label="Filter projects"><button aria-pressed="true" data-f="">All</button><button aria-pressed="false" data-f="s">Software</button><button aria-pressed="false" data-f="a">AI</button><button aria-pressed="false" data-f="i">Inference</button></div>
   <div class="cat">
@@ -77,27 +79,27 @@ if(t==='dark'||t==='light')d.dataset.theme=t})();
       <div class="v-text"><p id="v-desc"></p><ul id="v-how"></ul><p class="mono dim" id="v-fact"></p><p class="v-link" id="v-link"></p></div>
     </div>
   </div>
-  <noscript><p>GPUPool, Tiny TTS, Ring AI, Trial Site Finder, NiPra, Inference Lab, Restro AI, CPH for LeetCode, MiraComix, QuantAI, Krishi Mitra AI, Stock sentiment, Movie Chain. See <a href="https://github.com/mir4gee">github.com/mir4gee</a>.</p></noscript>
+  <noscript><p>GPUPool, Tiny TTS, Ring AI, AI Clinical Trials Site, NiPra, Inference Lab, Restro AI, CPH for LeetCode, MiraComix, QuantAI, Krishi Mitra AI, Stock sentiment, Movie Chain. See <a href="https://github.com/mir4gee">github.com/mir4gee</a>.</p></noscript>
 </section>
 
 <section class="paper sheet jobs" id="work" aria-labelledby="work-h">
-  <div class="split-head"><h2 id="work-h">Three internships,<br>all on the backend.</h2><p><b>What I worked on in each.</b> Their code is private, so there are no repository links.</p></div>
-  <article class="job"><div><h3>Google</h3><p>Software Engineering Intern<br>May to August 2026</p></div>
+  <div class="split-head"><h2 id="work-h">Three internships,<br>all on the backend.</h2><p><b>What I worked on in each.</b> Their code is private, so the moving pictures are illustrations. Press the buttons.</p></div>
+  <article class="job"><div><h3>Google</h3><p>Software Engineering Intern<br>May to August 2026</p><p class="mono dim stack">Python, OpenTelemetry, Docker, GCP</p></div>
     <div><p class="job-lead">Catching AI agents that misbehave on cloud machines.</p><ul>
       <li>Wrote the high-level and low-level design of an anomaly detection system for agents running on VMs.</li>
       <li>Built its analyzer engine: log ingestor, event buffer, rule engine and lineage queue.</li>
-      <li>Containerised Gemma and Qwen2.5 for the deeper checks.</li></ul></div><p class="mono dim">Python, OpenTelemetry, Docker, GCP</p></article>
-  <article class="job"><div><h3>Athira</h3><p>AI Backend Developer Intern<br>May 2026 to now</p></div>
+      <li>Containerised Gemma and Qwen2.5 for the deeper checks.</li></ul></div><div class="job-fig" data-job="google"><canvas role="img" aria-label="Illustration of the work at Google"></canvas><div class="v-ctl"></div></div></article>
+  <article class="job"><div><h3>Athira</h3><p>AI Backend Developer Intern<br>May 2026 to now</p><p class="mono dim stack">Python, FastAPI, LiveKit, Docker, Stripe</p></div>
     <div><p class="job-lead">Talking AI avatars, in real time.</p><ul>
       <li>Built and deployed the avatar service on LiveKit, streaming speech and lip-sync frames that adapt to phones.</li>
       <li>Designed the multi-tenant API: workspaces, scoped keys, versioned configs and live session caps.</li>
-      <li>Built usage-based billing on Stripe, with idempotent webhooks and monthly overage invoices.</li></ul></div><p class="mono dim">Python, FastAPI, LiveKit, Docker, Stripe</p></article>
-  <article class="job"><div><h3>Finrep AI</h3><p>Backend Developer Intern<br>January to February 2026</p></div>
+      <li>Built usage-based billing on Stripe, with idempotent webhooks and monthly overage invoices.</li></ul></div><div class="job-fig" data-job="athira"><canvas role="img" aria-label="Illustration of the work at Athira"></canvas><div class="v-ctl"></div></div></article>
+  <article class="job"><div><h3>Finrep AI</h3><p>Backend Developer Intern<br>January to February 2026</p><p class="mono dim stack">Python, Django, Postgres, Redis, Prefect, AWS Batch</p></div>
     <div><p class="job-lead">Faster research for people who read SEC filings.</p><ul>
       <li>Sped up the company list by batching N+1 lookups, paginating and caching in Redis.</li>
       <li>Gave every organisation its own peer groups, across two services.</li>
       <li>Helped build the ETL pipelines: Prefect flows on AWS Batch that pull daily company metrics and SEC filings, in batches with retries.</li>
-      <li>Shipped chat export to PDF, with citations that link to the source document.</li></ul></div><p class="mono dim">Python, Django, Postgres, Redis, Prefect, AWS Batch</p></article>
+      <li>Shipped chat export to PDF, with citations that link to the source document.</li></ul></div><div class="job-fig" data-job="finrep"><canvas role="img" aria-label="Illustration of the work at Finrep AI"></canvas><div class="v-ctl"></div></div></article>
 </section>
 
 <section class="ink sheet lab" id="inference" aria-labelledby="lab-h">
@@ -225,7 +227,7 @@ if(t==='dark'||t==='light')d.dataset.theme=t})();
   <h2 id="rec-h">Track record.</h2>
   <ul class="counts">
     <li><canvas class="digits" data-n="940" role="img" aria-label="940"></canvas><b>All-India rank</b><span>JEE Advanced 2023</span></li>
-    <li><canvas class="digits" data-n="9.175" role="img" aria-label="9.175"></canvas><b>CGPA</b><span>B.Tech. in ECE, IIT Roorkee</span></li>
+    <li><canvas class="digits" data-n="9.078" role="img" aria-label="9.078"></canvas><b>CGPA</b><span>B.Tech. in ECE, IIT Roorkee</span></li>
     <li><canvas class="digits" data-n="1615" role="img" aria-label="1615"></canvas><b>Peak Codeforces rating</b><span>Expert, as <a href="https://codeforces.com/profile/miragee">miragee ↗</a></span></li>
     <li><canvas class="digits" data-n="150" role="img" aria-label="150"></canvas><b>People led</b><span>COMET'26, a summit for 5,000+ students</span></li>
   </ul>
@@ -250,5 +252,6 @@ if(t==='dark'||t==='light')d.dataset.theme=t})();
   <footer><span>© 2026 Kushagra Agrawal</span><span>Roorkee, India</span><a href="#top">Back to top ↑</a></footer>
 </section>
 </main>
+<dialog id="palette" aria-label="Search this site"><input id="pal-q" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label="Search projects, sections and links" placeholder="Search projects, sections, links" autocomplete="off" spellcheck="false"><ul id="pal-list" role="listbox" aria-label="Results"></ul></dialog>
 </body>
 </html>
