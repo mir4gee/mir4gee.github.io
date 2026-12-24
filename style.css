@@ -156,3 +156,5 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-s
 #v-how{display:grid;gap:6px;padding-left:18px;list-style:square;font-size:16px;color:var(--dim);max-width:62ch}#v-how li::marker{color:var(--hot)}#v-how:empty{display:none}
 .now{color:var(--hot)}
 @media(max-width:860px){.hero-art{min-height:270px}.hero-art canvas{height:calc(100% - 66px)}#unplug{right:auto;left:var(--gut);bottom:14px}}
+#filter{margin-bottom:22px}
+@media(max-width:1000px){.nav nav{gap:14px;font-size:14px}}@media(max-width:860px){.nav nav{gap:0;font-size:26px}}

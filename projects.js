@@ -12,9 +12,9 @@ const TRICKLE = { alert: [28, 38], name: 'COST', y: [.037,.037,.036,.036,.036,.0
 const VOICE = [.55,.86,.95,.74,.57,.41,.12,.01,.00,.00,.00,.00,.00,.00,.00,.00,.00,.45,.72,.80,.94,.35,.14,.39,.61,.71,.53,.21,.01,.44,.64,.80,.65,.37,.34,.48,.38,.25,.11,.03,.01,.01,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.53,1.00,.85,.59,.38,.15,.48,.50,.40,.03,.25,.64,.35,.01,.17,.43,.36,.36,.51,.37,.02,.02,.50,.39,.19,.02,.57,.65,.56,.18,.01,.45,.60,.65,.18,.47,.47,.29,.54,.60,.92,.58,.30,.29,.19,.02,.01,.01,.00,.00,.00,.00,.00];
 
 export const PROJECTS = [
-{ name: 'GPUPool', tag: 'Rust · Dec 2026', kind: 'Simulated', link: repo('gpupool'),
+{ name: 'GPUPool', is: 'si', tag: 'Rust · Dec 2026', kind: 'Simulated', link: repo('gpupool'),
   desc: 'Idle laptops and desktops share their GPUs. If a machine leaves halfway through an answer, another one carries on from the same word.',
-  how: ["A WebSocket hub in Rust (Tokio, axum) that routes work to whoever is online", "Containers checkpoint on one machine and resume on another", "Credits move through a double-entry ledger, and jobs run in no-root containers"],
+  how: ["A WebSocket hub in Rust (Tokio, axum) that routes work to whoever is online", "Splits a model's layers and KV cache between a laptop and a phone when one is too small", "Containers checkpoint on one machine and resume on another", "Credits move through a double-entry ledger, and jobs run in no-root containers"],
   fact: "Terminal app and Android app included. Usage is billed per GPU-second.",
   init: () => ({ on: 0, off: -9, k: 0 }),
   controls: (s, redraw) => [['Unplug the busy machine', () => { s.off = s.on; s.on = (s.on + 1) % 3; s.gap = .5; s.n = (s.n || 0) + 1; redraw(`Unplugged ${s.n}×. The answer never restarted.`); }]],
@@ -26,7 +26,7 @@ export const PROJECTS = [
       g.rect(x - 2, y + 16, w + 4, 2, dead ? .3 : 1); if (live) for (let y2 = g.h - 36; y2 < y - 1; y2++) if ((y2 + (t * 16 | 0)) % 5 < 2) g.set(x + w / 2, y2, 1, 1); }
     const words = 70, n = Math.floor(s.k) % (words + 12); let x = 6, y = 5; for (let i = 0; i < Math.min(n, words); i++) { const l = 3 + noise(i) * 7 | 0; if (x + l > g.w - 6) { x = 6; y += 5; } if (y > g.h - 42) break; g.rect(x, y, l, 2, 1, i === n - 1 ? 1 : 0); x += l + 2; } } },
 
-{ name: 'Tiny TTS', tag: 'In progress', now: true, kind: 'Real voice', note: 'Not released yet',
+{ name: 'Tiny TTS', is: 'ai', tag: 'In progress', now: true, kind: 'Real voice', note: 'Not released yet',
   desc: 'How small can a voice get and still be understood? This one speaks English with 4,961 learned numbers. Many speech models use millions.',
   how: ['Whisper mishears 51 of its 1,044 test words. It mishears 48 from Kokoro, a model with 82 million parameters', 'Trained by copying a larger voice, with a loss that listens to the words', 'Next: a warmer sound, since it is still a little robotic, then the whole voice in one QR code'],
   fact: 'The test sentences were also used for tuning; a final unseen test is still to come. Player and starting voice from the open-source sanoTTS.',
@@ -35,7 +35,7 @@ export const PROJECTS = [
   draw(g, t, dt, s) { const n = VOICE.length, m = g.h / 2 | 0, W = g.w - 12, at = s.a.duration ? s.a.currentTime / s.a.duration : 0, live = !s.a.paused;
     for (let x = 0; x < W; x++) { const i = x / W * n | 0, v = VOICE[i], H = Math.max(1, v * (m - 6) * (live ? 1 : .92 + .08 * Math.sin(t * 2 + i * .4))) | 0, hot = at && x / W <= at ? 1 : 0; if (x % 3 < 2) for (let y = -H; y <= H; y++) g.set(6 + x, m + y, 1 - Math.abs(y) / (H + 1) * .55, hot); } } },
 
-{ name: 'Ring AI', tag: 'In progress', now: true, kind: 'Concept', note: 'Early research, no results yet',
+{ name: 'Ring AI', is: 'a', tag: 'In progress', now: true, kind: 'Concept', note: 'Early research, no results yet',
   desc: 'How much of your body can one ring feel? I want to find out which movements, and how small, a ring can pick up, and what it takes to rebuild the whole body from it.',
   how: ['Prior work is mapped: rings already track hands, and small sets of wearables track rough posture', 'First test: simulate a ring on motion-capture bodies and measure the error at every joint', 'Then real recordings, checked against video'],
   fact: 'A first use in mind: movement tracking for footballers without a sensor suit.',
@@ -46,14 +46,14 @@ export const PROJECTS = [
     const rx = g.w * .24 | 0, r = Math.min(20, g.h * .27); for (let y = -r - 2; y <= r + 2; y++) for (let x = -r - 2; x <= r + 2; x++) { const d = Math.hypot(x, y); if (d < r && d > r - 6) g.set(rx + x, cy + y, .45 + .5 * (x * Math.cos(t) + y * Math.sin(t)) / r); } g.rect(rx - 3, cy - r - 1, 7, 5, 1, 1);
     for (let x = rx + r + 5; x < J.lh[0] - 5; x += 3) if (((x - t * 18) % 15 + 15) % 15 < 8) g.set(x, cy + (J.lh[1] - cy) * (x - rx) / (J.lh[0] - rx), 1, 1); } },
 
-{ name: 'Trial Site Finder', tag: 'FastAPI, Next.js · Jun to Oct 2026', kind: 'Illustrative', note: 'Private client work',
+{ name: 'Trial Site Finder', is: 'sa', tag: 'FastAPI, Next.js · Jun to Oct 2026', kind: 'Illustrative', note: 'Private client work',
   desc: 'Where should a clinical trial run? I built the feasibility module of this platform. It searches trial registries in parallel, merges duplicates and scores every site from 0 to 100.',
   how: ["Six registry searches run side by side behind one adapter interface", "The same study is matched across registries by ID, then by fuzzy title", "Long jobs run in Celery, with a human review step before anything counts"],
   fact: "22 REST endpoints and an audit log on every manual edit.",
   draw(g, t) { const n = Math.floor(g.w / 9), scan = (t * 5) % (n + 8), base = g.h - 12; let best = 0; for (let i = 1; i < n; i++) if (noise(i + 3) > noise(best + 3)) best = i;
     for (let i = 0; i < n; i++) { const s = noise(i + 3), H = scan > i ? s * (base - 14) * ease((scan - i) / 2) : 2, hot = i === best && scan > n; g.rect(2 + i * 9, base - H, 6, H, .25 + s * .75, hot ? 1 : 0); if (hot) g.text((s * 100) | 0, Math.max(0, i * 9 - 1), base - H - 9, 1, 1); g.rect(2 + i * 9, base + 3, 6, 1, .8); } if (scan < n) g.rect(2 + (scan | 0) * 9, 4, 1, base, .5, 1); } },
 
-{ name: 'NiPra', tag: 'Flutter, FastAPI · Dec 2026', kind: 'Illustrative', note: 'Private repository',
+{ name: 'NiPra', is: 'sa', tag: 'Flutter, FastAPI · Dec 2026', kind: 'Illustrative', note: 'Private repository',
   desc: 'Walk through a metro gate with your face, or a QR code when you would rather not. A working lab prototype: rider app, gate app and admin console.',
   how: ["FastAPI and Postgres behind two Flutter apps built from one codebase", "Face matching runs as its own service, with templates encrypted at rest", "More than 1,300 automated tests across the backend and the apps"],
   fact: "Consent first, delete any time. English and Hindi.",
@@ -63,7 +63,7 @@ export const PROJECTS = [
     g.disc(x, y, 5); g.rect(x - 4, y + 7, 9, 12); g.rect(x - 4 + (t * 5 % 2 | 0), y + 19, 3, 7); g.rect(x + 2 - (t * 5 % 2 | 0), y + 19, 3, 7);
     if (p > .24 && p < .46) { g.box(x - 9, y - 8, 19, 17, 1, 1); g.line(x - 8, y - 7 + (p * 90 % 15), x + 8, y - 7 + (p * 90 % 15), 1, 1); } g.rect(cx + 23, fl - 26, 5, 5, open > .4 ? 1 : .2, open > .4 ? 1 : 0); } },
 
-{ name: 'Inference Lab', tag: 'vLLM, Prometheus · Dec 2026', kind: 'Measured', link: repo('inference-lab'),
+{ name: 'Inference Lab', is: 'i', tag: 'vLLM, Prometheus · Dec 2026', kind: 'Measured', link: repo('inference-lab'),
   desc: 'I put monitoring around a language model server, then broke it on purpose. A flood trips the latency alarm. A trickle trips the cost alarm. Neither alarm catches both.',
   how: ["vLLM sends metrics to Prometheus and traces to Jaeger", "The alert rules have their own unit tests", "A killed server is detected in about 35 seconds"],
   fact: 'One 4 GB laptop GPU, every fault run twice. Cost uses a placeholder $0.50 per GPU-hour.',
@@ -76,7 +76,7 @@ export const PROJECTS = [
     const flood = d === FLOOD, main = flood ? d.y : d.z, max = flood ? 1.05 : 8.2, other = flood ? d.z : d.y, omax = flood ? 8.2 : 1.05;
     for (let i = 1; i < k; i++) { const Y = (v, m) => base - v / m * (base - top); g.line(X(i - 1), Y(other[i - 1], omax), X(i), Y(other[i], omax), .5); for (const o of [0, 1]) g.line(X(i - 1), Y(main[i - 1], max) + o, X(i), Y(main[i], max) + o, 1); } } },
 
-{ name: 'Restro AI', tag: 'Next.js, Supabase · Aug 2026', kind: 'Illustrative', note: 'Private repository',
+{ name: 'Restro AI', is: 's', tag: 'Next.js, Supabase · Aug 2026', kind: 'Illustrative', note: 'Private repository',
   desc: 'Scan a code at the table, order, and the kitchen sees it. Built for cafés with bad Wi-Fi: orders queue on the phone and sync when the line returns.',
   how: ["Orders go to an IndexedDB outbox first, then a sync engine sends them", "Row-level security separates restaurants from the first migration", "Customer, kitchen and admin are three separate web apps"],
   fact: "Payments and GST billing are not built yet.",
@@ -84,13 +84,13 @@ export const PROJECTS = [
     const e = g.w - 34; g.box(e, m - 20, 30, 40); for (let i = 0; i < 4; i++) g.rect(e + 4, m - 15 + i * 9, i < (p < 2.4 ? 1 : p < 5.8 ? 1 : 4) ? 22 : 0, 5, .8);
     for (let x = a + 4; x < e - 3; x++) if (up ? x % 3 : Math.abs(x - (a + e) / 2) > 9 && x % 3) g.set(x, m, up ? .8 : .35); if (!up) { const c = (a + e) / 2 | 0; g.line(c - 4, m - 4, c + 4, m + 4, 1, 1); g.line(c + 4, m - 4, c - 4, m + 4, 1, 1); for (let i = 0; i < Math.min(3, (p - 2.4) * 1.3); i++) g.rect(33, m - 14 + i * 5, 9, 3, 1, 1); } else { const q = p < 2.4 ? p / 2.4 : (p - 5.4) / 1.2; for (let i = 0; i < (p < 2.4 ? 1 : 3); i++) { const z = q - i * .15; if (z > 0 && z < 1) g.rect(a + 4 + z * (e - a - 16), m - 2, 9, 4, 1, 1); } } } },
 
-{ name: 'CPH for LeetCode', tag: 'TypeScript, Python · Oct 2026', kind: 'Illustrative', link: repo('LeetCodeExtension-CPH-OpenProject'),
+{ name: 'CPH for LeetCode', is: 's', tag: 'TypeScript, Python · Oct 2026', kind: 'Illustrative', link: repo('LeetCodeExtension-CPH-OpenProject'),
   desc: 'A VS Code extension that judges LeetCode solutions on your own machine. When the examples pass, it stress-tests against a brute force until it finds the input that breaks you.',
   how: ["Generates the C++ or Python harness, so you only write the method", "Every run gets its own process group, so a timeout kills everything it started", "Time and memory limits are enforced on Linux and macOS"],
   fact: "Rebuilt from a 2024 prototype, now with 66 tests.",
   draw(g, t) { const cols = Math.floor((g.w - 4) / 16), rows = Math.floor((g.h - 4) / 11), n = cols * rows, bad = Math.floor(n * .72), k = Math.min((t * 9) % (bad + 22), bad); for (let i = 0; i < n; i++) { const x = 4 + (i % cols) * 16, y = 4 + (i / cols | 0) * 11; if (i < k) g.text('AC', x, y, 1); else if (i === bad && k === bad) { g.rect(x - 2, y - 2, 15, 11, 1, 1); for (const [c, o] of [['W', 0], ['A', 6]]) g.text(c, x + o, y, 0); } else for (let q = 0; q < 11; q += 3) g.set(x + q, y + 3); } } },
 
-{ name: 'MiraComix', tag: 'Flask, Gemini, FLUX · 2025', kind: 'Illustrative', link: repo('Comic-Generator-MIRANETWORK'),
+{ name: 'MiraComix', is: 'sa', tag: 'Flask, Gemini, FLUX · 2025', kind: 'Illustrative', link: repo('Comic-Generator-MIRANETWORK'),
   desc: 'Send a chat, get back a four-panel comic starring the people in it. Works on the web and as a Telegram bot.',
   how: ["Gemini writes the script as structured JSON, FLUX draws the panels", "Model calls get their own thread pool, so waiting jobs cannot starve them", "Progress streams to the browser over server-sent events"],
   fact: "Began as a team project at Geek Gazette.",
@@ -99,24 +99,24 @@ export const PROJECTS = [
       const m = x + w / 2 | 0, b = y + h - 2; for (const q of i === 3 ? [0] : [-11, 11]) { g.disc(m + q, b - 9, 4, 1); g.rect(m + q - 5, b - 4, 11, 5, 1); g.set(m + q - 2, b - 9, 0); g.set(m + q + 2, b - 9, 0); }
       if (a > .9 && i !== 2) { g.rect(x + 3, y + 3, 15, 5, 1, 1); g.set(x + 15, y + 8, 1, 1); } }); } },
 
-{ name: 'QuantAI', tag: 'FastAPI, React · Sep 2026', kind: 'Illustrative', note: 'Private repository',
+{ name: 'QuantAI', is: 's', tag: 'FastAPI, React · Sep 2026', kind: 'Illustrative', note: 'Private repository',
   desc: 'A backtester and market mood dashboard for Indian stocks. It runs a moving-average strategy on real daily prices.',
   fact: 'Prices are real. The mood feed runs on simulated posts by default.',
   draw(g, t) { const n = Math.floor(g.w / 5), o = Math.floor(t * 3), P = i => g.h * .5 + Math.sin(i * .16) * g.h * .2 + Math.sin(i * .43) * g.h * .09 + (noise(i) - .5) * 7, avg = (i, k) => { let s = 0; for (let j = 0; j < k; j++) s += P(i - j); return s / k; };
     for (let i = 0; i < n; i++) { const a = P(i + o), b = P(i + o + 1), x = i * 5 + 1; g.line(x + 1, Math.min(a, b) - 3, x + 1, Math.max(a, b) + 3, .8); g.rect(x, Math.min(a, b), 3, Math.max(2, Math.abs(a - b)), b < a ? .95 : .4); if (i) g.line(x - 4, avg(i + o - 1, 9), x + 1, avg(i + o, 9), 1, 1); } } },
 
-{ name: 'Krishi Mitra AI', tag: 'Flask, React, Prophet · 2025', kind: 'Illustrative', link: repo('Krishi-Mitra-AI'),
+{ name: 'Krishi Mitra AI', is: 'sa', tag: 'Flask, React, Prophet · 2025', kind: 'Illustrative', link: repo('Krishi-Mitra-AI'),
   desc: 'Sell the wheat now, or wait? Farmers ask in Hindi or English, by text or voice. Separate agents check price, news and spoilage, then a supervisor gives one answer.',
   fact: '15-day price forecasts, with the reasons shown.',
   draw(g, t) { const h = g.h * .62 | 0; g.disc(g.w * .8 | 0, h * .42 | 0, 9, (x, y) => .9 - (y + 1) * .2); for (let y = h; y < g.h; y++) for (let x = 0; x < g.w; x++) { const d = (y - h + 2) / (g.h - h), u = (x - g.w / 2) / d; g.set(x, y, Math.sin(u * .22) > 0 ? .55 : .12); }
     const n = g.w - 12, cut = n * .6, k = Math.min(n, (t * 34) % (n + 60)); for (let i = 0; i < k; i++) { const v = h * .62 - Math.sin(i * .07) * 4 - Math.sin(i * .19) * 2 - i * .1; if (i < cut) { g.set(6 + i, v); g.set(6 + i, v + 1); } else { const f = (i - cut) * .11; for (let j = -f; j <= f; j++) g.set(6 + i, v + j, .3, 1); g.set(6 + i, v, 1, 1); } } } },
 
-{ name: 'Stock sentiment', tag: 'Python · Summer 2024', kind: 'Illustrative', link: repo('OpenProject_Finance_Stock_Sentiment_Analysis'),
+{ name: 'Stock sentiment', is: 'a', tag: 'Python · Summer 2024', kind: 'Illustrative', link: repo('OpenProject_Finance_Stock_Sentiment_Analysis'),
   desc: 'Can headlines hint at tomorrow’s price? This one reads the news with TextBlob and VADER, adds technical indicators and trains models to call buy or sell.',
   fact: 'Finance Club open project, IIT Roorkee.',
   draw(g, t) { const n = Math.floor((g.h - 6) / 5), c = g.w / 2 | 0; for (let i = 0; i < n; i++) { const s = Math.sin(i * 2.4 + 1) * .6 + Math.sin(t * .8 + i) * .35, l = Math.abs(s) * (c - 8); g.rect(s > 0 ? c + 2 : c - 1 - l, 4 + i * 5, l, 3, s > 0 ? 1 : .45, s > 0 ? 1 : 0); } g.rect(c, 2, 1, g.h - 4, .9); } },
 
-{ name: 'Movie Chain', tag: 'Solidity, Flutter · Jul 2024', kind: 'Illustrative', link: repo('HackOnBlocks24'),
+{ name: 'Movie Chain', is: 's', tag: 'Solidity, Flutter · Jul 2024', kind: 'Illustrative', link: repo('HackOnBlocks24'),
   desc: 'Film rights and ownership kept on a blockchain, so every licence and transfer leaves a public record. Built for HackOnBlocks 2024.',
   fact: 'One of several Solidity projects from that summer, with a voting app and a lottery.',
   draw(g, t) { const o = (t * 9) % 32, m = g.h / 2 | 0; for (let i = -1; i < g.w / 32 + 1; i++) { const x = i * 32 - o | 0, id = i + Math.floor(t * 9 / 32), hot = ((id % 4) + 4) % 4 === 1 ? 1 : 0; g.box(x, m - 14, 26, 28, 1, hot); for (let k = 0; k < 5; k++) { g.rect(x + 3 + k * 5, m - 11, 2, 2, .8); g.rect(x + 3 + k * 5, m + 9, 2, 2, .8); } for (let j = 0; j < 14; j++) for (let k = 0; k < 20; k++) g.set(x + 3 + k, m - 7 + j, .1 + .7 * noise((id + 99) * 7 + (k >> 2) + (j >> 2) * 9), hot); g.rect(x + 27, m - 1, 4, 2, 1); } } }

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kushagra Agrawal · Software that keeps running</title>
-<meta name="description" content="Kushagra Agrawal, software engineer. Backends, distributed systems and AI infrastructure in Python, Rust and TypeScript. Former software engineering intern at Google, final year at IIT Roorkee.">
+<title>Kushagra Agrawal · Software, AI and inference</title>
+<meta name="description" content="Kushagra Agrawal builds software, AI systems and model inference: backends, real-time avatars, GPU pooling and quantised models on small hardware. Former software engineering intern at Google, final year at IIT Roorkee.">
 <meta name="author" content="Kushagra Agrawal">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0B0D10">
@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://mir4gee.github.io/">
 <link rel="canonical" href="https://mir4gee.github.io/">
 <meta property="og:title" content="Kushagra Agrawal · Software that keeps running">
-<meta property="og:description" content="Software engineer: backends, distributed systems and AI infrastructure. Former intern at Google.">
+<meta property="og:description" content="Software, AI and inference engineer. Former intern at Google.">
 <meta property="og:image" content="https://mir4gee.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/hanken-grotesk-latin-wght-normal.woff2">
@@ -30,7 +30,7 @@ if(t==='dark'||t==='light')d.dataset.theme=t})();
 <header class="nav ink" id="nav">
   <a class="mark" href="#top"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10h3l2-7 4 14 3-10 1.5 3H19"/></svg>/kushagra-agrawal/</a>
   <nav id="menu" aria-label="Main">
-    <a href="#software">Software</a><a href="#work">Work</a><a href="#research">Research</a><a href="#record">Record</a><a href="#contact">Contact</a>
+    <a href="#software">Software</a><a href="#work">Work</a><a href="#inference">Inference</a><a href="#research">Research</a><a href="#record">Record</a><a href="#contact">Contact</a>
   </nav>
   <div class="tools">
     <button class="icon" id="motion" aria-pressed="false" aria-label="Pause motion"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M5 3v10M11 3v10"/><path class="play" d="M5 3l8 5-8 5z"/></svg></button>
@@ -44,12 +44,12 @@ if(t==='dark'||t==='light')d.dataset.theme=t})();
 <section class="hero ink" id="top">
   <div class="hero-head">
     <h1>Software that<br>keeps running.</h1>
-    <p class="mono dim">Kushagra Agrawal<br>Software engineer<br>Backend, systems, AI infrastructure</p>
+    <p class="mono dim">Kushagra Agrawal<br>Software, AI and inference<br>IIT Roorkee, India</p>
   </div>
   <div class="hero-art"><canvas id="hero-canvas" role="img" aria-label="Illustration: requests flow into three servers. When one goes down, its requests move to the others and the output never stops"></canvas><button class="btn line" id="unplug">Unplug a server</button></div>
   <div class="hero-foot">
     <div>
-      <p class="lede"><b>I build backends, and I like the part where things go wrong.</b> A GPU pool that survives a machine leaving mid-answer. Restaurant ordering that works without Wi-Fi. Real-time avatars and billing for a live API.</p>
+      <p class="lede"><b>I build software, AI, and the inference underneath it.</b> Backends and billing for a live API. Talking avatars in real time. A GPU pool that survives a machine leaving mid-answer, and a brain-signal model running on a small edge board.</p>
       <p class="row"><a class="btn solid" href="#software">See the software ↓</a><a class="btn line" href="#contact">Write to me →</a></p>
     </div>
     <a class="news" href="#femba"><span class="mono"><i></i>Submitted · December 2026</span><b>A 2-bit EEG model, to the EMC² workshop at AAAI-27 →</b></a>
@@ -67,6 +67,7 @@ if(t==='dark'||t==='light')d.dataset.theme=t})();
     <h2 id="soft-h">Eleven things built,<br>two in progress.</h2>
     <p><b>Pick a row</b> to see what it does and how it is put together. You can unplug a GPU, break a server and hear a tiny voice.</p>
   </div>
+  <div class="topics" id="filter" role="group" aria-label="Filter projects"><button aria-pressed="true" data-f="">All</button><button aria-pressed="false" data-f="s">Software</button><button aria-pressed="false" data-f="a">AI</button><button aria-pressed="false" data-f="i">Inference</button></div>
   <div class="cat">
     <ul class="rows" id="rows"></ul>
     <div class="view" id="view">
@@ -98,10 +99,10 @@ if(t==='dark'||t==='light')d.dataset.theme=t})();
       <li>Shipped chat export to PDF, with citations that link to the source document.</li></ul></div><p class="mono dim">Python, Django, Postgres, Redis, Prefect</p></article>
 </section>
 
-<section class="ink sheet lab" aria-labelledby="lab-h">
+<section class="ink sheet lab" id="inference" aria-labelledby="lab-h">
   <div class="split-head">
     <h2 id="lab-h">Shrink a model to 2 bits<br>and something breaks.</h2>
-    <p><b>Find out what.</b> An EEG model stores weights and passes activations. Take bits away from each and watch how well it still spots abnormal brain signals.</p>
+    <p><b>This is what inference work looks like.</b> An EEG model stores weights and passes activations. Take bits away from each and watch how well it still spots abnormal brain signals.</p>
   </div>
   <div class="panel" id="quant">
     <div class="panel-bar mono"><span>Experiment</span><span>Scores: real · Signal: illustrative</span></div>
@@ -240,9 +241,9 @@ if(t==='dark'||t==='light')d.dataset.theme=t})();
 </section>
 
 <section class="ink sheet contact" id="contact" aria-labelledby="con-h">
-  <div class="split-head"><h2 id="con-h">Got a system that<br>has to stay up?</h2><p>I graduate in 2027. Write to me about <b>software roles, a hard backend problem, or research</b>.</p></div>
-  <fieldset class="topics" id="topics"><legend class="mono dim">It's about</legend><button aria-pressed="true" data-s="A software role on your team">a role</button><button aria-pressed="false" data-s="Research collaboration">research</button><button aria-pressed="false" data-s="A project to build">a project</button></fieldset>
-  <a class="write" id="write" href="mailto:kushagraiitr2027@gmail.com?subject=A%20software%20role%20on%20your%20team"><span>Write to me</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M8 5h11v11"/></svg></a>
+  <div class="split-head"><h2 id="con-h">Got a system that<br>has to stay up?</h2><p>I graduate in 2027. Write to me about <b>software, AI or inference work, or research</b>.</p></div>
+  <fieldset class="topics" id="topics"><legend class="mono dim">It's about</legend><button aria-pressed="true" data-s="A role on your team">a role</button><button aria-pressed="false" data-s="Research collaboration">research</button><button aria-pressed="false" data-s="A project to build">a project</button></fieldset>
+  <a class="write" id="write" href="mailto:kushagraiitr2027@gmail.com?subject=A%20role%20on%20your%20team"><span>Write to me</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M8 5h11v11"/></svg></a>
   <div class="reach"><p><a href="mailto:kushagraiitr2027@gmail.com">kushagraiitr2027@gmail.com</a> <button id="copy">Copy</button></p><p><a href="https://github.com/mir4gee">GitHub ↗</a><a href="https://www.linkedin.com/in/kushagraiitr2027/">LinkedIn ↗</a><a href="https://codeforces.com/profile/miragee">Codeforces ↗</a><a href="Kushagra_Agrawal_Resume.pdf" download>CV ↓</a></p></div>
   <canvas id="name" role="img" aria-label="Kushagra Agrawal, drawn in dots that move away from your pointer"></canvas>
   <footer><span>© 2026 Kushagra Agrawal</span><span>Roorkee, India</span><a href="#top">Back to top ↑</a></footer>

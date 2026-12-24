@@ -141,7 +141,9 @@ const once = (el, fn) => { const o = new IntersectionObserver(([e]) => { if (e.i
     const ctl = $('#v-ctl'); ctl.replaceChildren(); if (p.controls) { const msg = document.createElement('span'); msg.setAttribute('aria-live', 'polite'); msg.textContent = p.hint || ''; const list = p.controls(state, m => { msg.textContent = m; s.kick(); }), bs = list.map(([name, fn, on]) => { const b = document.createElement('button'); b.textContent = name; if (list.length > 1) b.setAttribute('aria-pressed', !!on); b.onclick = () => { fn(); if (list.length > 1) press(bs, b); }; return b; }); ctl.append(...bs, msg); }
     s.restart();
   }
-  small.addEventListener('change', place); pick(0); }
+  small.addEventListener('change', place); pick(0);
+  const chips = $$('#filter button');
+  chips.forEach(b => b.onclick = () => { press(chips, b); const f = b.dataset.f; PROJECTS.forEach((p, i) => rows.children[i].hidden = !p.is.includes(f)); if (rows.children[cur].hidden) pick(PROJECTS.findIndex(p => p.is.includes(f))); }); }
 
 /* Contact */
 { const mail = 'kushagraiitr2027@gmail.com', bs = $$('#topics button'), copy = $('#copy');
