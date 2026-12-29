@@ -26,10 +26,10 @@ export const PROJECTS = [
       g.rect(x - 2, y + 16, w + 4, 2, dead ? .3 : 1); if (live) for (let y2 = g.h - 36; y2 < y - 1; y2++) if ((y2 + (t * 16 | 0)) % 5 < 2) g.set(x + w / 2, y2, 1, 1); }
     const words = 70, n = Math.floor(s.k) % (words + 12); let x = 6, y = 5; for (let i = 0; i < Math.min(n, words); i++) { const l = 3 + noise(i) * 7 | 0; if (x + l > g.w - 6) { x = 6; y += 5; } if (y > g.h - 42) break; g.rect(x, y, l, 2, 1, i === n - 1 ? 1 : 0); x += l + 2; } } },
 
-{ name: 'Tiny TTS', is: 'ai', tag: 'In progress', now: true, kind: 'Real voice', note: 'Not released yet',
+{ name: 'Tiny TTS', is: 'ai', tag: 'In progress', now: true, kind: 'Real voice', link: repo('tiny-tts'),
   desc: 'How small can a voice get and still be understood? This one speaks English with 4,961 learned numbers. Many speech models use millions.',
   how: ['Whisper mishears 51 of its 1,044 test words. It mishears 48 from Kokoro, a model with 82 million parameters', 'Trained by copying a larger voice, with a loss that listens to the words', 'Next: a warmer sound, since it is still a little robotic, then the whole voice in one QR code'],
-  fact: 'The test sentences were also used for tuning; a final unseen test is still to come. Player and starting voice from the open-source sanoTTS.',
+  fact: 'The test sentences were also used for tuning; a final unseen test is still to come. The voice in this clip was fine-tuned from an existing open-source voice; a version trained from scratch is on the way.',
   init: () => ({ a: Object.assign(new Audio('tiny-voice.mp3'), { preload: 'none' }) }),
   controls: (s, redraw) => [['Hear it', async () => { if (!s.a.paused) { s.a.pause(); s.a.currentTime = 0; return redraw('Stopped'); } try { s.a.onended = () => redraw('That was the whole voice.'); await s.a.play(); redraw('Playing'); } catch { redraw('This browser could not play the clip.'); } }]],
   draw(g, t, dt, s) { const n = VOICE.length, m = g.h / 2 | 0, W = g.w - 12, at = s.a.duration ? s.a.currentTime / s.a.duration : 0, live = !s.a.paused;
