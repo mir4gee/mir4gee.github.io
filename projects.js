@@ -84,10 +84,10 @@ export const PROJECTS = [
     const flood = d === FLOOD, main = flood ? d.y : d.z, max = flood ? 1.05 : 8.2, other = flood ? d.z : d.y, omax = flood ? 8.2 : 1.05;
     for (let i = 1; i < k; i++) { const Y = (v, m) => base - v / m * (base - top); g.line(X(i - 1), Y(other[i - 1], omax), X(i), Y(other[i], omax), .5); for (const o of [0, 1]) g.line(X(i - 1), Y(main[i - 1], max) + o, X(i), Y(main[i], max) + o, 1); } } },
 
-{ name: 'Restro AI', is: 's', tag: 'Next.js, Supabase · Aug 2026', kind: 'Illustrative', note: 'Private repository',
+{ name: 'Restro AI', is: 's', tag: 'Next.js, Supabase · Dec 2026', kind: 'Illustrative', note: 'Private repository',
   desc: 'Scan a code at the table, order, and the kitchen sees it. Built for cafés with bad Wi-Fi: orders queue on the phone and sync when the line returns.',
-  how: ["Orders go to an IndexedDB outbox first, then a sync engine sends them", "Row-level security separates restaurants from the first migration", "Customer, kitchen and admin are three separate web apps"],
-  fact: "Payments and GST billing are not built yet.",
+  how: ["Orders go to an IndexedDB outbox first, then a sync engine sends them", "Row-level security keeps each restaurant's data apart", "One app with four parts: customer, kitchen, admin and owner"],
+  fact: "Rebuilt with GST bills, payments recorded at the counter, bookings and stock. Not in a café yet, and no payment gateway is connected.",
   init: () => ({ off: false, wait: 2, go: [], got: 0, tick: 0 }),
   controls: (s, say) => [['Place an order', () => { s.off ? s.wait++ : s.go.push(0); say(s.off ? `${s.wait} waiting on the phone` : 'Straight to the kitchen'); }], ['Cut the Wi-Fi', b => { s.off = !s.off; b.textContent = s.off ? 'Bring it back' : 'Cut the Wi-Fi'; say(s.off ? 'Offline. You can still order.' : 'Back online. Nothing was lost.'); }]], free: true,
   draw(g, t, dt, s, still) { const m = g.h / 2 | 0, a = 31, e = g.w - 34; s.tick -= dt; if (!s.off && s.wait && s.tick <= 0) { s.wait--; s.go.push(0); s.tick = .35; } s.go = s.go.map(z => still ? 1 : z + dt * .9); if (s.off) s.go = s.go.filter(z => { if (z < .5) { s.wait++; return false; } return true; }); s.got += s.go.filter(z => z >= 1).length; s.go = s.go.filter(z => z < 1);
