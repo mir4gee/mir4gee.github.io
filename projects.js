@@ -9,7 +9,7 @@ const FLOOD = { alert: [18, 43], name: 'LATENCY', y: [.039,.038,.037,.036,.034,.
 const TRICKLE = { alert: [28, 38], name: 'COST', y: [.037,.037,.036,.036,.036,.035,.035,.035,.035,.034,.035,.036,.036,.035,.036,.036,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.019,.02,.035,.037,.037,.036,.035,.034,.029,.02,.019,.019,.019,.019,.019,.019,.019,.019], z: [2.96,1.68,1.18,.9,.73,.7,.71,.7,.71,.7,.71,.74,.89,1.12,1.52,2.36,4.98,7.38,6.98,6.98,7.47,6.98,6.98,7.47,6.98,6.98,7.47,6.98,6.98,7.47,6.98,6.98,7.1,6.98,6.98,6.98,7.3,6.98,6.54,2.67,1.61,1.17,.92,.75,.69,.69,.69,.68,.68,.68,.68,.68,.68,.68,.84] };
 
 // Loudness of tiny-voice.mp3, 110 slices.
-const VOICE = [.55,.86,.95,.74,.57,.41,.12,.01,.00,.00,.00,.00,.00,.00,.00,.00,.00,.45,.72,.80,.94,.35,.14,.39,.61,.71,.53,.21,.01,.44,.64,.80,.65,.37,.34,.48,.38,.25,.11,.03,.01,.01,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.53,1.00,.85,.59,.38,.15,.48,.50,.40,.03,.25,.64,.35,.01,.17,.43,.36,.36,.51,.37,.02,.02,.50,.39,.19,.02,.57,.65,.56,.18,.01,.45,.60,.65,.18,.47,.47,.29,.54,.60,.92,.58,.30,.29,.19,.02,.01,.01,.00,.00,.00,.00,.00];
+const VOICE = [.00,.00,.00,.00,.00,.00,.05,.72,.63,.74,.68,.48,.23,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.14,.51,.93,.63,.26,.76,.58,.49,.23,.15,.58,.57,.43,.30,.12,.42,.14,.14,.10,.07,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00,.48,.78,.74,.61,.24,1.00,.77,.34,.11,.62,.08,.14,.36,.50,.43,.47,.24,.14,.35,.37,.03,.41,.31,.28,.04,.03,.44,.40,.39,.14,.30,.23,.43,.39,.35,.25,.20,.16,.11,.03,.03,.00,.00,.00,.00,.00,.00,.00,.00,.00,.00];
 
 export const PROJECTS = [
 { name: 'GPUPool', is: 'si', tag: 'Rust · Dec 2026', kind: 'Simulated', link: repo('gpupool'),
@@ -26,10 +26,10 @@ export const PROJECTS = [
       g.rect(x - 2, y + 16, w + 4, 2, dead ? .3 : 1); if (live) for (let y2 = g.h - 36; y2 < y - 1; y2++) if ((y2 + (t * 16 | 0)) % 5 < 2) g.set(x + w / 2, y2, 1, 1); }
     const words = 70, n = Math.floor(s.k) % (words + 12); let x = 6, y = 5; for (let i = 0; i < Math.min(n, words); i++) { const l = 3 + noise(i) * 7 | 0; if (x + l > g.w - 6) { x = 6; y += 5; } if (y > g.h - 42) break; g.rect(x, y, l, 2, 1, i === n - 1 ? 1 : 0); x += l + 2; } } },
 
-{ name: 'Chirplet TTS', is: 'ai', tag: 'In progress', now: true, kind: 'Real voice', link: repo('chirplet-tts'),
-  desc: 'How small can a voice get and still be understood? This one speaks English with 4,961 learned numbers. Many speech models use millions.',
-  how: ['Whisper mishears 51 of its 1,044 test words. It mishears 48 from Kokoro, a model with 82 million parameters', 'Trained by copying a larger voice, with a loss that listens to the words', 'Next: a warmer sound, since it is still a little robotic, then the whole voice in one QR code'],
-  fact: 'The test sentences were also used for tuning; a final unseen test is still to come. The voice in this clip was fine-tuned from an existing open-source voice; a version trained from scratch is on the way.',
+{ name: 'Chirplet TTS', is: 'ai', tag: 'NumPy, PyTorch · Dec 2026', kind: 'Real voice', link: repo('chirplet-tts'),
+  desc: 'How small can a voice get and still be understood? This one speaks English with 4,993 learned numbers. Many speech models use millions.',
+  how: ['Trained from random numbers, by copying a larger voice with a loss that listens to the words', 'Whisper mishears 10 of 391 test words. A second listener, wav2vec 2.0, mishears 9 of 389, against 4 from Kokoro, a model with 82 million parameters', 'Runs on a CPU with NumPy, offline'],
+  fact: 'The clip is this voice. It still sounds a little robotic. The test sentences also guided some choices, so the scores are slightly flattering.',
   init: () => ({ a: Object.assign(new Audio('tiny-voice.mp3'), { preload: 'none' }) }),
   controls: (s, redraw) => [['Hear it', async () => { if (!s.a.paused) { s.a.pause(); s.a.currentTime = 0; return redraw('Stopped'); } try { s.a.onended = () => redraw('That was the whole voice.'); await s.a.play(); redraw('Playing'); } catch { redraw('This browser could not play the clip.'); } }]],
   draw(g, t, dt, s) { const n = VOICE.length, m = g.h / 2 | 0, W = g.w - 12, at = s.a.duration ? s.a.currentTime / s.a.duration : 0, live = !s.a.paused;
