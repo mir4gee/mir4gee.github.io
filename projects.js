@@ -28,8 +28,8 @@ export const PROJECTS = [
 
 { name: 'Chirplet TTS', is: 'ai', tag: 'NumPy, PyTorch · Dec 2026', kind: 'Real voice', link: repo('chirplet-tts'),
   desc: 'How small can a voice get and still be understood? This one speaks English with 4,993 learned numbers. Many speech models use millions.',
-  how: ['Trained from random numbers, by copying a larger voice with a loss that listens to the words', 'Whisper mishears 10 of 391 test words. A second listener, wav2vec 2.0, mishears 9 of 389, against 4 from Kokoro, a model with 82 million parameters', 'Runs on a CPU with NumPy, offline'],
-  fact: 'The clip is this voice. It still sounds a little robotic. The test sentences also guided some choices, so the scores are slightly flattering.',
+  how: ['Trained from random numbers, by copying a larger voice with a loss that listens to the words', 'Whisper misheard 30 of 1,056 words in a final test, run once on sentences never used before', 'A version of the whole voice fits in one QR code. It runs on a CPU with NumPy, offline'],
+  fact: 'The clip is this voice. It still sounds a little robotic. Whisper is related to the listener it trained with. A separate listener, wav2vec 2.0, misheard 9 of 389 words in another set, against 4 from the 82-million-parameter teacher.',
   init: () => ({ a: Object.assign(new Audio('tiny-voice.mp3'), { preload: 'none' }) }),
   controls: (s, redraw) => [['Hear it', async () => { if (!s.a.paused) { s.a.pause(); s.a.currentTime = 0; return redraw('Stopped'); } try { s.a.onended = () => redraw('That was the whole voice.'); await s.a.play(); redraw('Playing'); } catch { redraw('This browser could not play the clip.'); } }]],
   draw(g, t, dt, s) { const n = VOICE.length, m = g.h / 2 | 0, W = g.w - 12, at = s.a.duration ? s.a.currentTime / s.a.duration : 0, live = !s.a.paused;
